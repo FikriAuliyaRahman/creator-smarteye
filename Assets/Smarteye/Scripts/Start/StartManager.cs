@@ -1,0 +1,31 @@
+﻿using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class StartManager : MonoBehaviour
+{
+    public static StartManager Instance { get; private set; }
+
+    private void Awake() {
+        if (Instance == null) {
+            Instance = this;
+        } else {
+            Destroy(this);
+        }
+    }
+
+    private IEnumerator Start() {
+        yield return new WaitForEndOfFrame();
+        OpenLogin();
+    }
+
+    public void OpenLogin() {
+        LoginHandler.Instance.InitHandler();
+        BackHandler.Instance.AssignBackEvent(null);
+    }
+
+    public void OpenRegister() {
+        RegisterHandler.Instance.InitHandler();
+        BackHandler.Instance.AssignBackEvent(OpenLogin);
+    }
+}

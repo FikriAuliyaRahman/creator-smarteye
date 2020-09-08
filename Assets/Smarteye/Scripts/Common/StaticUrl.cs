@@ -1,0 +1,59 @@
+﻿using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using System.IO;
+
+public static class StaticUrl {
+    public static string projectData = "vrdata.json";
+    public static string quizData = "vrquizdata.json";
+    public static string loginData = "logindata.json";
+    public static string projectsDownloadedData = "projects_downloaded.json";
+    public static string imageFolder = "images";
+    public static string audioFolder = "audios";
+    public static string projectPath;
+    public static string vrDataPath;
+    public static string imageFolderPath;
+    public static string audioFolderPath;
+    public static string localUrl = Application.persistentDataPath;
+    public static string serverUrl;
+
+    public static void InitProjectPath(string getVrDataPath) {
+        projectPath = Path.GetDirectoryName(getVrDataPath);
+        vrDataPath = getVrDataPath;
+        imageFolderPath = Path.Combine(projectPath, imageFolder);
+        audioFolderPath = Path.Combine(projectPath, audioFolder);
+        Directory.CreateDirectory(imageFolderPath);
+        Directory.CreateDirectory(audioFolderPath);
+    }
+
+    public static string LocalDirData(string dirName) {
+        string path = System.IO.Path.Combine(localUrl, dirName);
+        return path;
+    }
+
+    public static string ServerDirData(string dirName) {
+        string path = System.IO.Path.Combine(serverUrl, dirName);
+        return path;
+    }
+
+    public static string LocalFileName(string dirName, string fileName) {
+        string path = System.IO.Path.Combine(LocalDirData(dirName), fileName);
+        return path;
+    }
+
+    public static string ServerFileName(string dirName, string fileName) {
+        string path = System.IO.Path.Combine(ServerDirData(dirName), fileName);
+        return path;
+    }
+
+    public static bool LocalFileExist(string dirName, string fileName) {
+        bool exist = File.Exists(System.IO.Path.Combine(LocalDirData(dirName), fileName));
+        return exist;
+    }
+
+    public static void CreateLocalDir(string dirName) {
+        if (!Directory.Exists(LocalDirData(dirName))) {
+            Directory.CreateDirectory(LocalDirData(dirName));
+        }
+    }
+}
