@@ -1,9 +1,17 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class LoginHandler : PanelObject
 {
+    [SerializeField]
+    private InputField inputUsername;
+    [SerializeField]
+    private InputField inputPassword;
+    [SerializeField]
+    private LoginAPI loginAPI;
+
     public static LoginHandler Instance { get; private set; }
 
     private void Awake() {
@@ -16,5 +24,61 @@ public class LoginHandler : PanelObject
 
     public void InitHandler() {
         SetOverlayToPanelHandler();
+        ClearAllField();
+    }
+
+    private void ClearAllField() {
+        inputUsername.text = null;
+        inputPassword.text = null;
+    }
+
+    public void Login() {
+        ToastMessageHandler.Instance.DeactiveToastMessage();
+        WWWForm form = new WWWForm();
+        form.AddField("username", inputUsername.text);
+        form.AddField("password", inputPassword.text);
+        form.AddField("device", "android");
+        loginAPI.Login(form, LoginReturnAPI);
+    }
+
+    public void LoginReturnAPI(string rawData, bool isSuccess) {
+        if (isSuccess) {
+
+        } else {
+            Message message = JsonUtility.FromJson<Message>(rawData);
+            ToastMessageHandler.Instance.ActiveToastMessage(message, false);
+        }
+    }
+
+    public void OnValueChangeUsername() {
+        CheckDigitLetterCharacter(inputUsername);
+    }
+
+    public void OnValueChangePassword() {
+        CheckDigitLetterCharacter(inputPassword);
+    }
+
+    private void CheckDigitLetterCharacter(InputField inputField) {
+        if (inputField.text.Length > 0) {
+            char c = inputField.text[inputField.text.Length - 1];
+            if (char.IsDigit(c) || char.IsLetter(c)) {
+                return;
+            } else {
+                CullLastChar(inputField);
+            }
+        }
+    }
+
+    private void CullLastChar(InputField inputField) {
+        inputField.text = inputField.text.Substring(0, inputField.text.Length - 1);
+    }
+
+    private bool IsValidEmail(string email) {
+        try {
+            var addr = new System.Net.Mail.MailAddress(email);
+            return addr.Address == email;
+        } catch {
+            return false;
+        }
     }
 }

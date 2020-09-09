@@ -4,6 +4,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
+[Serializable]
+public class Message {
+    public string message;
+}
+
 public class MessageHandler : PanelObject {
     [SerializeField]
     private Text messageText;
@@ -31,6 +36,14 @@ public class MessageHandler : PanelObject {
         overlay.SetActive(true);
         OkEvent = ok;
         messageText.text = message;
+        messageRect.sizeDelta = new Vector2(messageRect.sizeDelta.x, DefaultRectHeigth * rowAmount);
+    }
+
+    public void ActivePanel(Message message, Action ok = null) {
+        int rowAmount = Mathf.CeilToInt(GetMessageRectHeight(message.message) / TextRowHeigth);
+        overlay.SetActive(true);
+        OkEvent = ok;
+        messageText.text = message.message;
         messageRect.sizeDelta = new Vector2(messageRect.sizeDelta.x, DefaultRectHeigth * rowAmount);
     }
 

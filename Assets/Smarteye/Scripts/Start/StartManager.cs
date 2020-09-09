@@ -16,6 +16,7 @@ public class StartManager : MonoBehaviour
 
     private IEnumerator Start() {
         yield return new WaitForEndOfFrame();
+        StartCoroutine(ServerUrlHandler.Instance.SetServerUrl());
         OpenLogin();
     }
 
