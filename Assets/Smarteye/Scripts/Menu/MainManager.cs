@@ -1,10 +1,13 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
-public class MenuManager : MonoBehaviour
+public class MainManager : MonoBehaviour
 {
-    public static MenuManager Instance { get; private set; }
+    public Text text;
+
+    public static MainManager Instance { get; private set; }
 
     private void Awake() {
         if (Instance == null) {
@@ -17,6 +20,11 @@ public class MenuManager : MonoBehaviour
     private IEnumerator Start() {
         yield return new WaitForEndOfFrame();
         StartCoroutine(ServerUrlHandler.Instance.SetServerUrl());
+        text.text = "Username : " + SessionHandler.Instance.CurrentUserData.name;
     }
 
+
+    public void LoadStartScene() {
+        SceneLoader.Instance.LoadScene("Start");
+    }
 }

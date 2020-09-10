@@ -1553,6 +1553,7 @@ MonoBehaviour:
   overlay: {fileID: 2104839771}
   inputUsername: {fileID: 1982170448}
   inputPassword: {fileID: 1307548186}
+  toggleRemember: {fileID: 2003387281}
   loginAPI: {fileID: 551425396}
 --- !u!114 &551425396
 MonoBehaviour:
@@ -2962,7 +2963,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 1, g: 1, b: 1, a: 0}
+  m_BackGroundColor: {r: 0.078431375, g: 0.078431375, b: 0.078431375, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -3783,6 +3784,7 @@ GameObject:
   - component: {fileID: 1307548188}
   - component: {fileID: 1307548187}
   - component: {fileID: 1307548186}
+  - component: {fileID: 1307548189}
   m_Layer: 5
   m_Name: InputField
   m_TagString: Untagged
@@ -3922,6 +3924,34 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1307548184}
   m_CullTransparentMesh: 0
+--- !u!114 &1307548189
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1307548184}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Delegates:
+  - eventID: 2
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1860975820}
+          m_MethodName: DeactiveToastMessage
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &1330685101
 GameObject:
   m_ObjectHideFlags: 0
@@ -4722,6 +4752,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1471739534}
   - component: {fileID: 1471739535}
+  - component: {fileID: 1471739536}
   m_Layer: 5
   m_Name: Register
   m_TagString: Untagged
@@ -4767,8 +4798,21 @@ MonoBehaviour:
   inputPassword: {fileID: 944027547}
   inputConfirmPassword: {fileID: 233652259}
   toggleAgree: {fileID: 1380749423}
+  registerAPI: {fileID: 1471739536}
   redColor: {r: 0.92941177, g: 0.16862746, b: 0.18039216, a: 1}
   defaultColor: {r: 0.7411765, g: 0.7411765, b: 0.7411765, a: 1}
+--- !u!114 &1471739536
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1471739533}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82deac60423185d47b2ddfc86da1b862, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1496066445
 GameObject:
   m_ObjectHideFlags: 0
@@ -6249,6 +6293,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1784936992}
   m_CullTransparentMesh: 0
+--- !u!114 &1860975820 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2689540047436705224, guid: e8c1dd00ab42b864982896bb16c4e6cb,
+    type: 3}
+  m_PrefabInstance: {fileID: 1775073959}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60dfd514343341c41b1ae07880e22b43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1882961950
 GameObject:
   m_ObjectHideFlags: 0
@@ -6530,6 +6586,7 @@ GameObject:
   - component: {fileID: 1982170450}
   - component: {fileID: 1982170449}
   - component: {fileID: 1982170448}
+  - component: {fileID: 1982170451}
   m_Layer: 5
   m_Name: InputField
   m_TagString: Untagged
@@ -6669,6 +6726,34 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1982170446}
   m_CullTransparentMesh: 0
+--- !u!114 &1982170451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1982170446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0b148fe25e99eb48b9724523833bab1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Delegates:
+  - eventID: 2
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1860975820}
+          m_MethodName: DeactiveToastMessage
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &1988023093
 GameObject:
   m_ObjectHideFlags: 0

@@ -11,7 +11,6 @@ public abstract class PanelObject : MonoBehaviour
     }
 
     public void SetOverlayToPanelHandler() {
-        ToastMessageHandler.Instance.DeactiveToastMessage();
         PanelHandler.Instance.SetNewCurrentOverlay(overlay);
     }
 }

@@ -10,6 +10,8 @@ public class LoginHandler : PanelObject
     [SerializeField]
     private InputField inputPassword;
     [SerializeField]
+    private Toggle toggleRemember;
+    [SerializeField]
     private LoginAPI loginAPI;
 
     public static LoginHandler Instance { get; private set; }
@@ -28,8 +30,14 @@ public class LoginHandler : PanelObject
     }
 
     private void ClearAllField() {
-        inputUsername.text = null;
-        inputPassword.text = null;
+        inputPassword.text = "";
+        bool rememberMe = SessionHandler.Instance.RememberMe;
+        toggleRemember.isOn = rememberMe;
+        if (rememberMe) {
+            inputUsername.text = SessionHandler.Instance.UserLastLogin;
+        } else {
+            inputUsername.text = "";
+        }
     }
 
     public void Login() {
@@ -43,10 +51,20 @@ public class LoginHandler : PanelObject
 
     public void LoginReturnAPI(string rawData, bool isSuccess) {
         if (isSuccess) {
-
+            UserData userData = JsonUtility.FromJson<UserData>(rawData);
+            SessionHandler.Instance.CurrentUserData = userData;
+            SessionHandler.Instance.RememberMe = toggleRemember.isOn;
+            SessionHandler.Instance.UserLastLogin = inputUsername.text;
+            SessionHandler.Instance.WriteSettingData();
+            StartManager.Instance.LoadMainScene();
         } else {
-            Message message = JsonUtility.FromJson<Message>(rawData);
-            ToastMessageHandler.Instance.ActiveToastMessage(message, false);
+            if (string.IsNullOrEmpty(rawData)) {
+                Message message = JsonUtility.FromJson<Message>(rawData);
+                ToastMessageHandler.Instance.ActiveToastMessage("Connection failed", false);
+            } else {
+                Message message = JsonUtility.FromJson<Message>(rawData);
+                ToastMessageHandler.Instance.ActiveToastMessage(message, false);
+            }
         }
     }
 

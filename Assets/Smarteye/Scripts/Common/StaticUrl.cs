@@ -6,7 +6,7 @@ using System.IO;
 public static class StaticUrl {
     public static string projectData = "vrdata.json";
     public static string quizData = "vrquizdata.json";
-    public static string loginData = "logindata.json";
+    public static string settingData = "settingdata.json";
     public static string projectsDownloadedData = "projects_downloaded.json";
     public static string imageFolder = "images";
     public static string audioFolder = "audios";
@@ -24,6 +24,11 @@ public static class StaticUrl {
         audioFolderPath = Path.Combine(projectPath, audioFolder);
         Directory.CreateDirectory(imageFolderPath);
         Directory.CreateDirectory(audioFolderPath);
+    }
+
+    public static string GetSettingDataPath() {
+        string path = System.IO.Path.Combine(localUrl, settingData);
+        return path;
     }
 
     public static string LocalDirData(string dirName) {

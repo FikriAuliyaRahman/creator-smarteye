@@ -16,6 +16,9 @@ public class RegisterHandler : PanelObject
     private RegisterField inputConfirmPassword;
     [SerializeField]
     private Toggle toggleAgree;
+    [SerializeField]
+    private RegisterAPI registerAPI;
+
     private bool canRegister;
 
     public Color redColor;
@@ -32,12 +35,13 @@ public class RegisterHandler : PanelObject
     }
 
     public void InitHandler() {
+        SetCanRegister(true);
         ClearAllField();
         SetOverlayToPanelHandler();
     }
 
     public void Register() {
-        SetCanRegister(true);
+        ToastMessageHandler.Instance.DeactiveToastMessage();
         inputUsername.CheckField(inputUsername.inputField.text.Length == 0, "Fill your username");
         inputEmail.CheckField(!IsValidEmail(inputEmail.inputField.text), "Invalid email");
         inputEmail.CheckField(inputEmail.inputField.text.Length == 0, "Fill your email");
@@ -45,12 +49,41 @@ public class RegisterHandler : PanelObject
         inputPassword.CheckField(inputPassword.inputField.text.Length == 0, "Fill your password");
         inputConfirmPassword.CheckField(inputPassword.inputField.text != inputConfirmPassword.inputField.text, "Password not match");
         if (!toggleAgree.isOn) {
+            ToastMessageHandler.Instance.ActiveToastMessage("Check user agreement", false);
             return;
         }
         if (!canRegister) {
             return;
         }
-        print("awwawa");
+
+        SetCanRegister(false);
+        WWWForm form = new WWWForm();
+        form.AddField("username", inputUsername.inputField.text);
+        form.AddField("email", inputEmail.inputField.text);
+        form.AddField("password", inputPassword.inputField.text);
+        form.AddField("device", "android");
+        registerAPI.Register(form, RegisterReturnAPI);
+    }
+
+    public void RegisterReturnAPI(string rawData, bool isSuccess) {
+        if (isSuccess) {
+            ToastMessageHandler.Instance.ActiveToastMessage("Sign up successful, you can now " +
+                "sign in using the email and password you provided earlier", true);
+            StartManager.Instance.OpenLogin();
+        } else {
+            try {
+                Message message = JsonUtility.FromJson<Message>(rawData);
+                if (string.IsNullOrEmpty(rawData)) {
+                    ToastMessageHandler.Instance.ActiveToastMessage("Connection failed", false);
+                } else {
+                    ToastMessageHandler.Instance.ActiveToastMessage(message, false);
+                }
+            } catch {
+                ToastMessageHandler.Instance.ActiveToastMessage(rawData, false);
+            }
+            
+        }
+        SetCanRegister(true);
     }
 
     public void SetCanRegister (bool isTrue) {

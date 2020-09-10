@@ -66,7 +66,7 @@ public class ToastMessageHandler : MonoBehaviour
             imageIcon.sprite = spriteFalse;
             imagePanel.color = colorFalse;
         }
-
+        
         messageText.text = message.message;
         messageRect.sizeDelta = new Vector2(GetMessageRectWidth(message.message) / canvas.scaleFactor, messageRect.sizeDelta.y);
     }

@@ -20,6 +20,7 @@ public class RegisterField : MonoBehaviour
     }
 
     public void ClearWarning() {
+        ToastMessageHandler.Instance.DeactiveToastMessage();
         outline.color = defaultColor;
         textNotif.text = "";
     }
