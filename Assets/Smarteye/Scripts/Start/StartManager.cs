@@ -18,7 +18,11 @@ public class StartManager : MonoBehaviour
         yield return new WaitForEndOfFrame();
         StartCoroutine(ServerUrlHandler.Instance.SetServerUrl());
         SessionHandler.Instance.ReadSettingData();
-        OpenLogin();
+        if (string.IsNullOrEmpty(SessionHandler.Instance.CurrentUserData.token)) {
+            OpenLogin();
+        } else {
+            LoadMainScene();
+        }
     }
 
     public void OpenLogin() {

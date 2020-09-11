@@ -51,4 +51,9 @@ public class SessionHandler : MonoBehaviour
         byte[] results = Encoding.ASCII.GetBytes(sData);
         File.WriteAllBytes(path, results);
     }
+
+    public void Logout() {
+        currentSettingData.currentUserData = null;
+        WriteSettingData();
+    }
 }

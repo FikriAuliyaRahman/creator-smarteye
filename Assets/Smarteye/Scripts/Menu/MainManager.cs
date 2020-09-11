@@ -1,12 +1,9 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class MainManager : MonoBehaviour
 {
-    public Text text;
-
     public static MainManager Instance { get; private set; }
 
     private void Awake() {
@@ -20,9 +17,18 @@ public class MainManager : MonoBehaviour
     private IEnumerator Start() {
         yield return new WaitForEndOfFrame();
         StartCoroutine(ServerUrlHandler.Instance.SetServerUrl());
-        text.text = "Username : " + SessionHandler.Instance.CurrentUserData.name;
+        OpenMain();
     }
 
+    public void OpenMain() {
+        MainHandler.Instance.InitHandler();
+        BackHandler.Instance.AssignBackEvent(null);
+    }
+
+    public void Logout() {
+        SessionHandler.Instance.Logout();
+        LoadStartScene();
+    }
 
     public void LoadStartScene() {
         SceneLoader.Instance.LoadScene("Start");
