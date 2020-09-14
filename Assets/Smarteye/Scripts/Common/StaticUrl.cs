@@ -31,6 +31,13 @@ public static class StaticUrl {
         return path;
     }
 
+    public static string GetDefaultProjectDirectoryPath() {
+        string path = System.IO.Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyDocuments), 
+            "Smarteye VR Creator");
+        CreateLocalDir(path);
+        return path;
+    }
+
     public static string LocalDirData(string dirName) {
         string path = System.IO.Path.Combine(localUrl, dirName);
         return path;

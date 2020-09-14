@@ -47,9 +47,9 @@ public class RegisterHandler : PanelObject
         inputEmail.CheckField(inputEmail.inputField.text.Length == 0, "Fill your email");
         inputPassword.CheckField(inputPassword.inputField.text.Length < 8, "Password too short");
         inputPassword.CheckField(inputPassword.inputField.text.Length == 0, "Fill your password");
-        inputConfirmPassword.CheckField(inputPassword.inputField.text != inputConfirmPassword.inputField.text, "Password not match");
+        inputConfirmPassword.CheckField(inputPassword.inputField.text != inputConfirmPassword.inputField.text, "Password did not match");
         if (!toggleAgree.isOn) {
-            ToastMessageHandler.Instance.ActiveToastMessage("Check user agreement", false);
+            ToastMessageHandler.Instance.ActiveToastMessage("Agree for user agreement to continue", false);
             return;
         }
         if (!canRegister) {

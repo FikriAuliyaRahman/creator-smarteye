@@ -16,5 +16,6 @@ public class MainHandler : PanelObject
 
     public void InitHandler() {
         SetOverlayToPanelHandler();
+        ProjectHandler.Instance.CloseNewProject();
     }
 }
