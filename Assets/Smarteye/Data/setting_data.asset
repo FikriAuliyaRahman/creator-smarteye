@@ -13,7 +13,17 @@ MonoBehaviour:
   m_Name: setting_data
   m_EditorClassIdentifier: 
   rememberMe: 0
+  userLastLogin: 
   currentUserData:
     user: 
     name: 
     token: 
+  recentProjectList:
+  - projectName: abcde
+    projectPath: C:\Users\Smarteye\Documents\Smarteye VR Creator\abcde
+  - projectName: yuhuuu
+    projectPath: C:\Users\Smarteye\Documents\Smarteye VR Creator\yuhuuu
+  - projectName: dwadwadaw
+    projectPath: C:\Users\Smarteye\Documents\Smarteye VR Creator\dwadwadaw
+  - projectName: abcdefg
+    projectPath: C:\Users\Smarteye\Documents\Smarteye VR Creator\abcdefg

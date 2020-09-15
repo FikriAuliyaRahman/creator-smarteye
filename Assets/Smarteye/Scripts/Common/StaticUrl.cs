@@ -4,22 +4,25 @@ using UnityEngine;
 using System.IO;
 
 public static class StaticUrl {
-    public static string projectData = "vrdata.json";
+    public static string vrData = "vrdata.json";
     public static string quizData = "vrquizdata.json";
     public static string settingData = "settingdata.json";
+    public static string projectData = "projectdata.json";
     public static string projectsDownloadedData = "projects_downloaded.json";
     public static string imageFolder = "images";
     public static string audioFolder = "audios";
     public static string projectPath;
     public static string vrDataPath;
+    public static string projectDataPath;
     public static string imageFolderPath;
     public static string audioFolderPath;
     public static string localUrl = Application.persistentDataPath;
     public static string serverUrl;
 
-    public static void InitProjectPath(string getVrDataPath) {
-        projectPath = Path.GetDirectoryName(getVrDataPath);
-        vrDataPath = getVrDataPath;
+    public static void InitProjectPath(string path) {
+        projectPath = path;
+        vrDataPath = Path.Combine(projectPath, vrData);
+        projectDataPath = Path.Combine(projectPath, projectData);
         imageFolderPath = Path.Combine(projectPath, imageFolder);
         audioFolderPath = Path.Combine(projectPath, audioFolder);
         Directory.CreateDirectory(imageFolderPath);

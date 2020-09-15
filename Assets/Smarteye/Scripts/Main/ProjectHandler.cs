@@ -1,14 +1,26 @@
 ﻿using Crosstales.FB.Demo;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class ProjectHandler : MonoBehaviour
 {
-    public GameObject newProject;
-    public InputField inputNewProjectTitle;
-    public InputField inputNewProjectLocation;
+    [SerializeField]
+    private GameObject newProject;
+    [SerializeField]
+    private InputField inputNewProjectTitle;
+    [SerializeField]
+    private InputField inputNewProjectLocation;
+    [SerializeField]
+    private ObjectPool projectRecentPool;
+    [SerializeField]
+    private RectTransform projectRecentListRect;
+    [SerializeField]
+    private RectTransform projectRecentObjRect;
 
     public static ProjectHandler Instance { get; private set; }
 
@@ -20,6 +32,11 @@ public class ProjectHandler : MonoBehaviour
         }
     }
 
+    public void InitHandler() {
+        CloseNewProject();
+        InitRecentProject();
+    }
+
     #region Open Project
     public void OpenExistingProject() {
         string defaultProjectDirectoryPath = StaticUrl.GetDefaultProjectDirectoryPath();
@@ -27,10 +44,16 @@ public class ProjectHandler : MonoBehaviour
     }
 
     public void OpenExistingProjectDone(string path) {
-
+        if (!ProjectValid(path))
+            return;
+        StaticUrl.InitProjectPath(path);
+        SessionHandler.Instance.ReadProjectData();
+        SessionHandler.Instance.ReadVrData();
+        RecentProject recentProject = new RecentProject(SessionHandler.Instance.ProjectDataName, path);
+        print(path);
+        UpdateRecentProjectList(recentProject);
     }
     #endregion
-
     #region New Project
     public void CloseNewProject() {
         newProject.SetActive(false);
@@ -63,6 +86,56 @@ public class ProjectHandler : MonoBehaviour
             ToastMessageHandler.Instance.ActiveToastMessage("Project title cannot be empty", false);
             return;
         }
+
+        string projectPath = inputNewProjectLocation.text + "/" + inputNewProjectTitle.text;
+
+        if (Directory.Exists(projectPath)) {
+            ToastMessageHandler.Instance.ActiveToastMessage("Project already exist", false);
+            return;
+        }
+
+        StaticUrl.InitProjectPath(projectPath);
+        Directory.CreateDirectory(StaticUrl.projectPath);
+        Directory.CreateDirectory(StaticUrl.imageFolderPath);
+        Directory.CreateDirectory(StaticUrl.audioFolderPath);
+
+        SessionHandler.Instance.CreateNewProjectData(inputNewProjectTitle.text);
+        SessionHandler.Instance.ReadProjectData();
+        SessionHandler.Instance.ReadVrData();
+
+        RecentProject recentProject = new RecentProject(inputNewProjectTitle.text, projectPath);
+        UpdateRecentProjectList(recentProject);
+
+        CloseNewProject();
+    }
+    #endregion
+
+    #region Recent Project
+    public void InitRecentProject() {
+        ResetAllProjectRecentObj();
+        int listAmount = Mathf.FloorToInt(projectRecentListRect.rect.height / projectRecentObjRect.rect.height);
+        List<RecentProject> recentProjectList = SessionHandler.Instance.RecentProjectList;
+        for (int i = 0; i < recentProjectList.Count; i++) {
+            SpawnProjectRecent(recentProjectList[i]);
+        }
+    }
+
+
+    private void SpawnProjectRecent(RecentProject recentProject) {
+        GameObject g = projectRecentPool.GetObjectFromPool();
+        Transform gTransform = g.transform;
+        gTransform.SetParent(projectRecentListRect);
+        gTransform.localScale = Vector3.one;
+        gTransform.localPosition = Vector3.zero;
+        gTransform.SetAsLastSibling();
+        gTransform.GetComponent<ProjectRecentObj>().InitObj(recentProject);
+    }
+
+    private void ResetAllProjectRecentObj() {
+        ProjectRecentObj[] list = projectRecentListRect.GetComponentsInChildren<ProjectRecentObj>();
+        for (int i = 0; i < list.Length; i++) {
+            projectRecentPool.AddObjectToPool(list[i].gameObject);
+        }
     }
     #endregion
 
@@ -79,5 +152,33 @@ public class ProjectHandler : MonoBehaviour
 
     private void CullLastChar(InputField inputField) {
         inputField.text = inputField.text.Substring(0, inputField.text.Length - 1);
+    }
+
+    private void UpdateRecentProjectList(RecentProject newRecent) {
+        List<RecentProject> recentProjectList = SessionHandler.Instance.RecentProjectList;
+        bool itemExist = recentProjectList.Exists(result => result.projectPath == newRecent.projectPath);
+        if (itemExist) {
+            int itemIndex = recentProjectList.FindIndex(result => result.projectPath == newRecent.projectPath);
+            recentProjectList.RemoveAt(itemIndex);
+        }
+        recentProjectList.Insert(0, newRecent);
+        if (recentProjectList.Count > 10) {
+            recentProjectList.RemoveAt(recentProjectList.Count - 1);
+        }
+        SessionHandler.Instance.WriteSettingData();
+    }
+
+    private bool ProjectValid(string path) {
+        string[] files = Directory.GetFiles(path).Select(Path.GetFileName).ToArray();
+        bool vrDataExist = false;
+        bool projectDataExist = false;
+        for (int i = 0; i < files.Length; i++) {
+            if (files[i] == StaticUrl.projectData) {
+                projectDataExist = true;
+            } else if (files[i] == StaticUrl.vrData) {
+                vrDataExist = true;
+            }
+        }
+        return (projectDataExist && vrDataExist);
     }
 }

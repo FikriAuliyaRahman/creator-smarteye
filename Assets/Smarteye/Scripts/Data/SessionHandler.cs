@@ -6,7 +6,12 @@ using UnityEngine;
 
 public class SessionHandler : MonoBehaviour
 {
-    public SettingData currentSettingData;
+    [SerializeField]
+    private SettingData currentSettingData;
+    [SerializeField]
+    private ProjectData currentProjectData;
+    [SerializeField]
+    private VrData currentVrData;
 
     public bool RememberMe {
         get { return currentSettingData.rememberMe; }
@@ -21,6 +26,16 @@ public class SessionHandler : MonoBehaviour
     public UserData CurrentUserData {
         get { return currentSettingData.currentUserData; }
         set { currentSettingData.currentUserData = value; }
+    }
+
+    public List<RecentProject> RecentProjectList {
+        get { return currentSettingData.recentProjectList; }
+        set { currentSettingData.recentProjectList = value; }
+    }
+
+    public string ProjectDataName {
+        get { return currentProjectData.projectTitle; }
+        set { currentProjectData.projectTitle = value; }
     }
 
     public static SessionHandler Instance { get; private set; }
@@ -50,6 +65,43 @@ public class SessionHandler : MonoBehaviour
         string sData = JsonUtility.ToJson(currentSettingData, true);
         byte[] results = Encoding.ASCII.GetBytes(sData);
         File.WriteAllBytes(path, results);
+    }
+
+    public void ReadProjectData() {
+        string path = StaticUrl.projectDataPath;
+        StreamReader reader = new StreamReader(path);
+        string sData = reader.ReadToEnd();
+        JsonUtility.FromJsonOverwrite(sData, currentProjectData);
+        reader.Close();
+    }
+
+    public void WriteProjectData() {
+        string path = StaticUrl.projectDataPath;
+        string sData = JsonUtility.ToJson(currentProjectData, true);
+        byte[] results = Encoding.ASCII.GetBytes(sData);
+        File.WriteAllBytes(path, results);
+    }
+
+    public void ReadVrData() {
+        string path = StaticUrl.vrDataPath;
+        StreamReader reader = new StreamReader(path);
+        string sData = reader.ReadToEnd();
+        JsonUtility.FromJsonOverwrite(sData, currentVrData);
+        reader.Close();
+    }
+
+    public void WriteVrData() {
+        string path = StaticUrl.vrDataPath;
+        string sData = JsonUtility.ToJson(currentVrData, true);
+        byte[] results = Encoding.ASCII.GetBytes(sData);
+        File.WriteAllBytes(path, results);
+    }
+
+    public void CreateNewProjectData(string projectName) {
+        currentVrData.SetNew(projectName);
+        currentProjectData.SetNew(projectName);
+        WriteVrData();
+        WriteProjectData();
     }
 
     public void Logout() {
