@@ -10,6 +10,8 @@ using UnityEngine.UI;
 public class ProjectHandler : MonoBehaviour
 {
     [SerializeField]
+    private AddSceneThumbnail addSceneThumbnail;
+    [SerializeField]
     private GameObject newProject;
     [SerializeField]
     private InputField inputNewProjectTitle;
@@ -35,6 +37,7 @@ public class ProjectHandler : MonoBehaviour
     public void InitHandler() {
         CloseNewProject();
         InitRecentProject();
+        addSceneThumbnail.RefreshStatus();
     }
 
     #region Open Project
@@ -49,9 +52,10 @@ public class ProjectHandler : MonoBehaviour
         StaticUrl.InitProjectPath(path);
         SessionHandler.Instance.ReadProjectData();
         SessionHandler.Instance.ReadVrData();
+
         RecentProject recentProject = new RecentProject(SessionHandler.Instance.ProjectDataName, path);
-        print(path);
         UpdateRecentProjectList(recentProject);
+        LoadProject();
     }
     #endregion
     #region New Project
@@ -104,8 +108,7 @@ public class ProjectHandler : MonoBehaviour
         SessionHandler.Instance.ReadVrData();
 
         RecentProject recentProject = new RecentProject(inputNewProjectTitle.text, projectPath);
-        UpdateRecentProjectList(recentProject);
-
+        LoadProject();
         CloseNewProject();
     }
     #endregion
@@ -180,5 +183,11 @@ public class ProjectHandler : MonoBehaviour
             }
         }
         return (projectDataExist && vrDataExist);
+    }
+
+    private void LoadProject() {
+        addSceneThumbnail.RefreshStatus();
+        MainHandler.Instance.OpenContentEdit();
+        SceneComponentHandler.Instance.InitSceneComponent();
     }
 }

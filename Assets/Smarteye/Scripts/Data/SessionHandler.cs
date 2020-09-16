@@ -108,4 +108,8 @@ public class SessionHandler : MonoBehaviour
         currentSettingData.currentUserData = null;
         WriteSettingData();
     }
+
+    public void ClearProjectData() {
+        currentProjectData.SetNew("");
+    }
 }
