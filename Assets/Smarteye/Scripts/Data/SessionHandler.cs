@@ -38,6 +38,11 @@ public class SessionHandler : MonoBehaviour
         set { currentProjectData.projectTitle = value; }
     }
 
+    public List<VrData.RoomComponent> VrDataRoomList {
+        get { return currentVrData.roomList; }
+        set { currentVrData.roomList = value; }
+    }
+
     public static SessionHandler Instance { get; private set; }
 
     private void Awake() {
@@ -104,12 +109,12 @@ public class SessionHandler : MonoBehaviour
         WriteProjectData();
     }
 
+    public void ClearProjectData() {
+        currentProjectData.SetNew("");
+    }
+
     public void Logout() {
         currentSettingData.currentUserData = null;
         WriteSettingData();
-    }
-
-    public void ClearProjectData() {
-        currentProjectData.SetNew("");
     }
 }

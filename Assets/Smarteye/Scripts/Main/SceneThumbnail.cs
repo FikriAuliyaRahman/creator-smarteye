@@ -8,6 +8,8 @@ using NReco.VideoConverter;
 public class SceneThumbnail : MonoBehaviour
 {
     [SerializeField]
+    private GameObject outline;
+    [SerializeField]
     private GameObject icon_Home;
     [SerializeField]
     private GameObject icon_Vid;
@@ -18,18 +20,19 @@ public class SceneThumbnail : MonoBehaviour
     [SerializeField]
     private AspectRatioFitter thumbnailRatio;
     [SerializeField]
-    private VrData.RoomComponent scenarioRoomComponent;
+    private VrData.RoomComponent sceneRoomComponent;
 
     public void InitScenarioRoomObj(VrData.RoomComponent data) {
-        //icon_Home.SetActive(VrDataHandler.Instance.GetRoomIndexByRoomComponent(data) == 0);
-        scenarioRoomComponent = data;
+        icon_Home.SetActive(VrDataHandler.Instance.GetIndexByVRRoom(data) == 0);
+        sceneRoomComponent = data;
         RefrestTextFooter();
-        if (Path.GetExtension(scenarioRoomComponent.roomTexture) == ".mp4") {
+        DeselectScenario();
+        if (Path.GetExtension(sceneRoomComponent.roomTexture) == ".mp4") {
             icon_Vid.SetActive(true);
             StartCoroutine(GetVideoThumbnail());
         } else {
             icon_Vid.SetActive(false);
-            Texture2D thumbnailTex = VrDataHandler.Instance.GetThumbnailByFileName(scenarioRoomComponent.roomTexture);
+            Texture2D thumbnailTex = VrDataHandler.Instance.GetThumbnailByFileName(sceneRoomComponent.roomTexture);
             if (thumbnailTex != null) {
                 thumbnailRawImage.texture = thumbnailTex;
                 thumbnailRatio.aspectRatio = (float)thumbnailTex.width / (float)thumbnailTex.height;
@@ -39,7 +42,7 @@ public class SceneThumbnail : MonoBehaviour
 
     private IEnumerator GetVideoThumbnail() {
         string thumbnailUrl = Path.Combine(StaticUrl.imageFolderPath, "temp.jpg");
-        string videoUrl = Path.Combine(StaticUrl.imageFolderPath, scenarioRoomComponent.roomTexture);
+        string videoUrl = Path.Combine(StaticUrl.imageFolderPath, sceneRoomComponent.roomTexture);
         FFMpegConverter ffMpeg = new FFMpegConverter();
         ffMpeg.GetVideoThumbnail(videoUrl, thumbnailUrl);
         while (!File.Exists(thumbnailUrl)) {
@@ -56,10 +59,20 @@ public class SceneThumbnail : MonoBehaviour
     }
 
     public void RefrestTextFooter() {
-        text_Footer.text = scenarioRoomComponent.roomName;
+        text_Footer.text = sceneRoomComponent.roomName;
     }
 
     public void SelectScenario() {
-        //ScenarioListHandler.Instance.SelectScenarioObj(this);
+        SceneComponentHandler.Instance.SelectThumbnail(this);
+        SphereEditModeHandler.Instance.SetSphere(sceneRoomComponent);
+        outline.SetActive(true);
+    }
+
+    public void DeselectScenario() {
+        outline.SetActive(false);
+    }
+
+    public VrData.RoomComponent GetVrRoom() {
+        return sceneRoomComponent;
     }
 }

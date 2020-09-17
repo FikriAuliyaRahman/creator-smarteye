@@ -19,11 +19,5 @@ MonoBehaviour:
     name: 
     token: 
   recentProjectList:
-  - projectName: abcde
-    projectPath: C:\Users\Smarteye\Documents\Smarteye VR Creator\abcde
-  - projectName: yuhuuu
-    projectPath: C:\Users\Smarteye\Documents\Smarteye VR Creator\yuhuuu
-  - projectName: dwadwadaw
-    projectPath: C:\Users\Smarteye\Documents\Smarteye VR Creator\dwadwadaw
-  - projectName: abcdefg
-    projectPath: C:\Users\Smarteye\Documents\Smarteye VR Creator\abcdefg
+  - projectName: a123
+    projectPath: C:\Users\Smarteye\Documents\Smarteye VR Creator\a123

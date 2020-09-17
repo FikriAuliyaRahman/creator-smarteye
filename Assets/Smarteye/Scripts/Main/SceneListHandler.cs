@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 
 public class SceneListHandler : MonoBehaviour
@@ -10,8 +11,6 @@ public class SceneListHandler : MonoBehaviour
     private ObjectPool sceneRoomPool;
     [SerializeField]
     private Transform sceneListContent;
-    [SerializeField]
-    private List<VrData.RoomComponent> sceneList = new List<VrData.RoomComponent>();
     [SerializeField]
     private SceneThumbnail currentSceneThumbnail;
 
@@ -25,6 +24,35 @@ public class SceneListHandler : MonoBehaviour
         } else {
             Destroy(this);
         }
+    }
+
+    public void InitSceneThumbnail() {
+        StartCoroutine(InitSceneThumbnailCo());
+    }
+
+    private IEnumerator InitSceneThumbnailCo() {
+        List<VrData.RoomComponent> sceneList = SessionHandler.Instance.VrDataRoomList;
+        RemoveUnusedVrRoom(sceneList);
+        for (int i = 0; i < sceneList.Count; i++) {
+            string path = Path.Combine(StaticUrl.imageFolderPath, sceneList[i].roomTexture);
+            yield return StartCoroutine(VrDataHandler.Instance.SetTextureCachedByPath(path));
+        }
+        SpawnAllSpawnSceneThumbnail();
+        SceneComponentHandler.Instance.InitSceneComponent();
+    }
+
+    private void RemoveUnusedVrRoom(List<VrData.RoomComponent> sceneList) {
+        List<VrData.RoomComponent> sceneListToRemove = new List<VrData.RoomComponent>();
+        for (int i = 0; i < sceneList.Count; i++) {
+            string path = Path.Combine(StaticUrl.imageFolderPath, sceneList[i].roomTexture);
+            if (!File.Exists(path)) {
+                sceneListToRemove.Add(sceneList[i]);
+            }
+        }
+        for (int i = 0; i < sceneListToRemove.Count; i++) {
+            sceneList.Remove(sceneListToRemove[i]);
+        }
+        SessionHandler.Instance.WriteVrData();
     }
 
     public void AddScene() {
@@ -41,16 +69,16 @@ public class SceneListHandler : MonoBehaviour
         VrData.RoomComponent newSceneRoom = new VrData.RoomComponent();
         newSceneRoom.roomName = "New Room";
         newSceneRoom.roomTexture = Path.GetFileName(VrDataHandler.Instance.GetLastSaveImagePath());
-        sceneList.Add(newSceneRoom);
-        StartCoroutine(SpawnNewSceneThumbnailCoroutine(VrDataHandler.Instance.GetLastSaveImagePath()));
+        VrDataHandler.Instance.AddNewScene(newSceneRoom);
+        StartCoroutine(SpawnNewSceneThumbnailCoroutine(VrDataHandler.Instance.GetLastSaveImagePath(), newSceneRoom));
     }
 
-    private IEnumerator SpawnNewSceneThumbnailCoroutine(string path) {
+    private IEnumerator SpawnNewSceneThumbnailCoroutine(string path, VrData.RoomComponent sceneRoom) {
         yield return StartCoroutine(VrDataHandler.Instance.SetTextureCachedByPath(path));
-        SpawnScenarioRoomListObj(sceneList.Count - 1, true);
+        SpawnSceneThumbnail(sceneRoom, true);
     }
 
-    private void SpawnScenarioRoomListObj(int i, bool isSelect = false) {
+    private void SpawnSceneThumbnail(VrData.RoomComponent sceneRoom, bool isSelect = false) {
         GameObject g = sceneRoomPool.GetObjectFromPool();
         Transform gTransform = g.transform;
         gTransform.SetParent(sceneListContent);
@@ -58,9 +86,29 @@ public class SceneListHandler : MonoBehaviour
         gTransform.localPosition = Vector3.zero;
         gTransform.SetAsLastSibling();
         SceneThumbnail sceneThumbnail = gTransform.GetComponent<SceneThumbnail>();
-        sceneThumbnail.InitScenarioRoomObj(sceneList[i]);
+        sceneThumbnail.InitScenarioRoomObj(sceneRoom);
         if (isSelect) {
             sceneThumbnail.SelectScenario();
         }
+    }
+
+    public void SpawnAllSpawnSceneThumbnail() {
+        ResetAllSpawnSceneThumbnail();
+        List<VrData.RoomComponent> sceneList = SessionHandler.Instance.VrDataRoomList;
+        for (int i = 0; i < sceneList.Count; i++) {
+            SpawnSceneThumbnail(sceneList[i]);
+        }
+    }
+
+    private void ResetAllSpawnSceneThumbnail() {
+        SceneThumbnail[] list = sceneListContent.GetComponentsInChildren<SceneThumbnail>();
+        for (int i = 0; i < list.Length; i++) {
+            sceneRoomPool.AddObjectToPool(list[i].gameObject);
+        }
+    }
+
+    public SceneThumbnail GetThumbnailByVrRoom(VrData.RoomComponent roomComponent) {
+        List<SceneThumbnail> list = sceneListContent.GetComponentsInChildren<SceneThumbnail>().ToList();
+        return list.Find(result => result.GetVrRoom() == roomComponent);
     }
 }

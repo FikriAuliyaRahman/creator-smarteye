@@ -42,8 +42,7 @@ public class InputPinch : MonoBehaviour {
     }
 
     void MobileInput() {
-        if (EventSystem.current.IsPointerOverGameObject())
-            return;
+        if (!SvrCameraHandler.Instance.isHovering) return;
         Touch touchZero = Input.GetTouch(0);
         Touch touchOne = Input.GetTouch(1);
         Vector2 touchZeroPrevPos = touchZero.position - touchZero.deltaPosition;
@@ -80,13 +79,12 @@ public class InputPinch : MonoBehaviour {
     }
 
     void EditorInput() {
-        if (EventSystem.current.IsPointerOverGameObject())
-            return;
+        if (!SvrCameraHandler.Instance.isHovering) return;
         DeltaPinch = -Input.GetAxis("Mouse ScrollWheel") * pinchSpeed;
     }
 
     void EditorDefaultInput() {
-        if (Input.GetAxis("Mouse ScrollWheel") != 0) {
+        if (Input.GetAxis("Mouse ScrollWheel") != 0 && SvrCameraHandler.Instance.isHovering) {
             EditorInput();
         } else {
             DeltaPinch = 0;
@@ -94,7 +92,7 @@ public class InputPinch : MonoBehaviour {
     }
 
     void EditorSmoothInput() {
-        if (Input.GetAxis("Mouse ScrollWheel") != 0) {
+        if (Input.GetAxis("Mouse ScrollWheel") != 0 && SvrCameraHandler.Instance.isHovering) {
             if (!pinching) {
                 avgSpeedPinch = 0;
                 pinching = true;

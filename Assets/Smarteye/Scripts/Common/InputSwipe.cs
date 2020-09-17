@@ -42,12 +42,11 @@ public class InputSwipe : MonoBehaviour {
     }
 
     void MobileInput() {
-        if (EventSystem.current.IsPointerOverGameObject())
-            return;
+        if (!SvrCameraHandler.Instance.isHovering) return;
         Touch touch = Input.GetTouch(0);
         float deltaX = touch.deltaPosition.x;
         float deltaY = touch.deltaPosition.y;
-        DeltaTouch = new Vector3(-deltaX * swipeSpeed, deltaY * swipeSpeed, 0);
+        DeltaTouch = new Vector3(deltaY * swipeSpeed, -deltaX * swipeSpeed, 0);
     }
 
     void MobileDefaultInput() {
@@ -76,15 +75,14 @@ public class InputSwipe : MonoBehaviour {
     }
 
     void EditorInput() {
-        if (EventSystem.current.IsPointerOverGameObject())
-            return;
+        if (!SvrCameraHandler.Instance.isHovering) return;
         float deltaX = Input.GetAxis("Mouse X");
         float deltaY = Input.GetAxis("Mouse Y");
-        DeltaTouch = new Vector3(-deltaX * swipeSpeed, deltaY * swipeSpeed, 0);
+        DeltaTouch = new Vector3(deltaY * swipeSpeed, -deltaX * swipeSpeed, 0);
     }
 
     void EditorDefaultInput() {
-        if (Input.GetMouseButton(0)) {
+        if (Input.GetMouseButton(0) && SvrCameraHandler.Instance.isHovering) {
             EditorInput();
         } else {
             DeltaTouch = Vector3.zero;
@@ -92,7 +90,7 @@ public class InputSwipe : MonoBehaviour {
     }
 
     void EditorSmoothInput() {
-        if (Input.GetMouseButton(0)) {
+        if (Input.GetMouseButton(0) && SvrCameraHandler.Instance.isHovering) {
             if (!swiping) {
                 avgSpeedTouch = Vector3.zero;
                 swiping = true;

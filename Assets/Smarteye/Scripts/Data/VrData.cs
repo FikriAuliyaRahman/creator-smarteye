@@ -13,6 +13,7 @@ public class VrData : ScriptableObject {
     public class RoomComponent {
         public string roomTexture;
         public string roomName;
+        public string roomDescription;
         public string roomAudio;
         public Vector3 roomRotation;
         public Vector2 roomMapPosition;

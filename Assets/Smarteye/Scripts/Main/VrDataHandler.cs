@@ -8,10 +8,6 @@ using UnityEngine;
 public class VrDataHandler : MonoBehaviour
 {
     [SerializeField]
-    private VrData vrDataSaved;
-    [SerializeField]
-    private VrData vrDataCached;
-    [SerializeField]
     private string lastSaveImagePath;
     [SerializeField]
     private List<TextureCached> textureCachedList;
@@ -33,7 +29,18 @@ public class VrDataHandler : MonoBehaviour
             Destroy(this);
         }
     }
+    #region VR Room List Component
+    public void AddNewScene(VrData.RoomComponent roomComponent) {
+        SessionHandler.Instance.VrDataRoomList.Add(roomComponent);
+        SessionHandler.Instance.WriteVrData();
+    }
 
+    public int GetIndexByVRRoom(VrData.RoomComponent roomComponent) {
+        return SessionHandler.Instance.VrDataRoomList.IndexOf(roomComponent);
+    }
+    #endregion
+
+    #region VR Data Media
     public void CopyImageFile(string url) {
         int imageFileIndex = 1;
         string savePath = "";
@@ -96,4 +103,5 @@ public class VrDataHandler : MonoBehaviour
         TextureCached textureCached = textureCachedList.Find(data => data.fileName == fileName);
         return textureCached.tex;
     }
+    #endregion
 }

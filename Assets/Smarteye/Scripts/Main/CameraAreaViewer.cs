@@ -9,9 +9,11 @@ public class CameraAreaViewer : MonoBehaviour
     public Canvas canvas;
     public Transform player;
     public RectTransform area_Viewer;
-    public Text text_ViewOrientation;
     public float playerRotY;
     private Rect camViewerRec;
+    private Vector2 resolution;
+
+    //public Text text_ViewOrientation;
 
     public static CameraAreaViewer Instance { get; private set; }
 
@@ -21,6 +23,7 @@ public class CameraAreaViewer : MonoBehaviour
         } else {
             Destroy(this);
         }
+        resolution = new Vector2(Screen.width, Screen.height);
     }
 
     private void Start() {
@@ -29,10 +32,15 @@ public class CameraAreaViewer : MonoBehaviour
     }
 
     private void Update() {
-        playerRotY = Mathf.Floor(player.localEulerAngles.y);
-        float degree = playerRotY >= 180 ? playerRotY - 360: playerRotY;
-        string message = "View : " + degree.ToString();
-        text_ViewOrientation.text = message;
+        //playerRotY = Mathf.Floor(player.localEulerAngles.y);
+        //float degree = playerRotY >= 180 ? playerRotY - 360: playerRotY;
+        //string message = "View : " + degree.ToString();
+        //text_ViewOrientation.text = message;
+        if (resolution.x != Screen.width || resolution.y != Screen.height) {
+            SetCameraViewportRect();
+            resolution.x = Screen.width;
+            resolution.y = Screen.height;
+        }
     }
 
     private void SetCameraViewportRect() {

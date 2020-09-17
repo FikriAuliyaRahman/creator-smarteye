@@ -47,14 +47,11 @@ public class ProjectHandler : MonoBehaviour
     }
 
     public void OpenExistingProjectDone(string path) {
-        if (!ProjectValid(path))
+        if (!ProjectValid(path)) {
+            MessageHandler.Instance.ActivePanel("Project is invalid");
             return;
+        }
         StaticUrl.InitProjectPath(path);
-        SessionHandler.Instance.ReadProjectData();
-        SessionHandler.Instance.ReadVrData();
-
-        RecentProject recentProject = new RecentProject(SessionHandler.Instance.ProjectDataName, path);
-        UpdateRecentProjectList(recentProject);
         LoadProject();
     }
     #endregion
@@ -104,10 +101,7 @@ public class ProjectHandler : MonoBehaviour
         Directory.CreateDirectory(StaticUrl.audioFolderPath);
 
         SessionHandler.Instance.CreateNewProjectData(inputNewProjectTitle.text);
-        SessionHandler.Instance.ReadProjectData();
-        SessionHandler.Instance.ReadVrData();
 
-        RecentProject recentProject = new RecentProject(inputNewProjectTitle.text, projectPath);
         LoadProject();
         CloseNewProject();
     }
@@ -118,9 +112,22 @@ public class ProjectHandler : MonoBehaviour
         ResetAllProjectRecentObj();
         int listAmount = Mathf.FloorToInt(projectRecentListRect.rect.height / projectRecentObjRect.rect.height);
         List<RecentProject> recentProjectList = SessionHandler.Instance.RecentProjectList;
+
+        List<RecentProject> recentProjectToRemove = new List<RecentProject>();
+        for (int i = 0; i < recentProjectList.Count; i++) {
+            if (!Directory.Exists(recentProjectList[i].projectPath)) {
+                recentProjectToRemove.Add(recentProjectList[i]);
+            }
+        }
+        for (int i = 0; i < recentProjectToRemove.Count; i++) {
+            recentProjectList.Remove(recentProjectToRemove[i]);
+        }
+
         for (int i = 0; i < recentProjectList.Count; i++) {
             SpawnProjectRecent(recentProjectList[i]);
         }
+
+        SessionHandler.Instance.WriteSettingData();
     }
 
 
@@ -186,8 +193,15 @@ public class ProjectHandler : MonoBehaviour
     }
 
     private void LoadProject() {
+        SessionHandler.Instance.ReadProjectData();
+        SessionHandler.Instance.ReadVrData();
+
+        RecentProject recentProject = new RecentProject(SessionHandler.Instance.ProjectDataName, StaticUrl.projectPath);
+        UpdateRecentProjectList(recentProject);
+
         addSceneThumbnail.RefreshStatus();
         MainHandler.Instance.OpenContentEdit();
-        SceneComponentHandler.Instance.InitSceneComponent();
+        SceneListHandler.Instance.InitSceneThumbnail();
+        SphereEditModeHandler.Instance.InitSphere();
     }
 }
