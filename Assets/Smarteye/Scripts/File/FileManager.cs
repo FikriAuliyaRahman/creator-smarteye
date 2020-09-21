@@ -33,6 +33,14 @@ namespace Crosstales.FB.Demo {
             FilePath(path);
         }
 
+        public void OpenFile(FileType fileType, Action<string> output, string folderPath) {
+            string path = FileBrowser.OpenSingleFile("Open Files", folderPath, TypeToString(fileType));
+            if (path.Length == 0)
+                return;
+            FilePath = output;
+            FilePath(path);
+        }
+
         public void OpenFiles(FileType fileType, Action<string[]> output) {
             string[] paths = FileBrowser.OpenFiles("Open Files", string.Empty, TypeToString(fileType));
             if (paths.Length == 0)

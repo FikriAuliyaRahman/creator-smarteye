@@ -115,7 +115,11 @@ public class ProjectHandler : MonoBehaviour
 
         List<RecentProject> recentProjectToRemove = new List<RecentProject>();
         for (int i = 0; i < recentProjectList.Count; i++) {
-            if (!Directory.Exists(recentProjectList[i].projectPath)) {
+            if (Directory.Exists(recentProjectList[i].projectPath)) {
+                if (!ProjectValid(recentProjectList[i].projectPath)) {
+                    recentProjectToRemove.Add(recentProjectList[i]);
+                }
+            } else {
                 recentProjectToRemove.Add(recentProjectList[i]);
             }
         }
@@ -123,7 +127,10 @@ public class ProjectHandler : MonoBehaviour
             recentProjectList.Remove(recentProjectToRemove[i]);
         }
 
-        for (int i = 0; i < recentProjectList.Count; i++) {
+        if(recentProjectList.Count < listAmount) {
+            listAmount = recentProjectList.Count;
+        }
+        for (int i = 0; i < listAmount; i++) {
             SpawnProjectRecent(recentProjectList[i]);
         }
 

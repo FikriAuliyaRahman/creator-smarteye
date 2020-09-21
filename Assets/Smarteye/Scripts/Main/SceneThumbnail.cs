@@ -26,18 +26,8 @@ public class SceneThumbnail : MonoBehaviour
         icon_Home.SetActive(VrDataHandler.Instance.GetIndexByVRRoom(data) == 0);
         sceneRoomComponent = data;
         RefrestTextFooter();
+        RefrestThumbnail();
         DeselectScenario();
-        if (Path.GetExtension(sceneRoomComponent.roomTexture) == ".mp4") {
-            icon_Vid.SetActive(true);
-            StartCoroutine(GetVideoThumbnail());
-        } else {
-            icon_Vid.SetActive(false);
-            Texture2D thumbnailTex = VrDataHandler.Instance.GetThumbnailByFileName(sceneRoomComponent.roomTexture);
-            if (thumbnailTex != null) {
-                thumbnailRawImage.texture = thumbnailTex;
-                thumbnailRatio.aspectRatio = (float)thumbnailTex.width / (float)thumbnailTex.height;
-            }
-        }
     }
 
     private IEnumerator GetVideoThumbnail() {
@@ -60,6 +50,20 @@ public class SceneThumbnail : MonoBehaviour
 
     public void RefrestTextFooter() {
         text_Footer.text = sceneRoomComponent.roomName;
+    }
+
+    public void RefrestThumbnail() {
+        if (Path.GetExtension(sceneRoomComponent.roomTexture) == ".mp4") {
+            icon_Vid.SetActive(true);
+            StartCoroutine(GetVideoThumbnail());
+        } else {
+            icon_Vid.SetActive(false);
+            Texture2D thumbnailTex = VrDataHandler.Instance.GetThumbnailByFileName(sceneRoomComponent.roomTexture);
+            if (thumbnailTex != null) {
+                thumbnailRawImage.texture = thumbnailTex;
+                thumbnailRatio.aspectRatio = (float)thumbnailTex.width / (float)thumbnailTex.height;
+            }
+        }
     }
 
     public void SelectScenario() {

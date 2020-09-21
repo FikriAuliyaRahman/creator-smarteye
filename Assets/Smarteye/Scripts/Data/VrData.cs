@@ -19,6 +19,25 @@ public class VrData : ScriptableObject {
         public Vector2 roomMapPosition;
         public List<RoomButton> roomButton = new List<RoomButton>();
         public List<RoomInfo> roomInfo = new List<RoomInfo>();
+
+        public RoomComponent(RoomComponent room) {
+            roomTexture = room.roomTexture;
+            roomName = room.roomName;
+            roomDescription = room.roomDescription;
+            roomAudio = room.roomAudio;
+            roomRotation = room.roomRotation;
+            roomMapPosition = room.roomMapPosition;
+            for (int i = 0; i < room.roomButton.Count; i++) {
+                roomButton.Add(room.roomButton[i]);
+            }
+            for (int i = 0; i < room.roomInfo.Count; i++) {
+                roomInfo.Add(room.roomInfo[i]);
+            }
+        }
+
+        public RoomComponent() {
+
+        }
     }
 
     [Serializable]

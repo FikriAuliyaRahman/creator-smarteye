@@ -71,11 +71,22 @@ public class SceneListHandler : MonoBehaviour
         newSceneRoom.roomTexture = Path.GetFileName(VrDataHandler.Instance.GetLastSaveImagePath());
         VrDataHandler.Instance.AddNewScene(newSceneRoom);
         StartCoroutine(SpawnNewSceneThumbnailCoroutine(VrDataHandler.Instance.GetLastSaveImagePath(), newSceneRoom));
+        VrDataHandler.Instance.SetScenarioNameList();
+    }
+
+    public void SetDuplicateScene(VrData.RoomComponent originalRoom) {
+        VrDataHandler.Instance.CopyImageFile(Path.Combine(StaticUrl.imageFolderPath, originalRoom.roomTexture));
+        VrData.RoomComponent newSceneRoom = new VrData.RoomComponent(originalRoom);
+        newSceneRoom.roomTexture = Path.GetFileName(VrDataHandler.Instance.GetLastSaveImagePath());
+        VrDataHandler.Instance.AddNewScene(newSceneRoom);
+        StartCoroutine(SpawnNewSceneThumbnailCoroutine(VrDataHandler.Instance.GetLastSaveImagePath(), newSceneRoom));
+        VrDataHandler.Instance.SetScenarioNameList();
     }
 
     private IEnumerator SpawnNewSceneThumbnailCoroutine(string path, VrData.RoomComponent sceneRoom) {
         yield return StartCoroutine(VrDataHandler.Instance.SetTextureCachedByPath(path));
         SpawnSceneThumbnail(sceneRoom, true);
+        SceneComponentHandler.Instance.RefreshScenePanel();
     }
 
     private void SpawnSceneThumbnail(VrData.RoomComponent sceneRoom, bool isSelect = false) {
@@ -96,7 +107,7 @@ public class SceneListHandler : MonoBehaviour
         ResetAllSpawnSceneThumbnail();
         List<VrData.RoomComponent> sceneList = SessionHandler.Instance.VrDataRoomList;
         for (int i = 0; i < sceneList.Count; i++) {
-            SpawnSceneThumbnail(sceneList[i]);
+            SpawnSceneThumbnail(sceneList[i], i == 0);
         }
     }
 

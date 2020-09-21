@@ -51,4 +51,9 @@ public class SphereEditModeHandler : MonoBehaviour
                         (currentRoomComponent.roomTexture);
         }
     }
+
+    public void SetDefault() {
+        sphereRend.material.mainTexture = defaultTex;
+        spherePivot.transform.localRotation = Quaternion.identity;
+    }
 }

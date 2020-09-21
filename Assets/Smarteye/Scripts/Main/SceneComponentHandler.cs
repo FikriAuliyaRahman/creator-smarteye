@@ -1,5 +1,7 @@
-﻿using System.Collections;
+﻿using Crosstales.FB.Demo;
+using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,7 +9,11 @@ public class SceneComponentHandler : MonoBehaviour
 {
     [Header("Input")]
     [SerializeField]
+    private InputField inputImageUrl;
+    [SerializeField]
     private InputField inputName;
+    [SerializeField]
+    private InputField inputDescription;
     [SerializeField]
     private InputField inputViewPointY;
 
@@ -19,7 +25,8 @@ public class SceneComponentHandler : MonoBehaviour
     [SerializeField]
     private GameObject noScenario;
     private SceneThumbnail currentSelectedThumbnail;
-    private VrData.RoomComponent room;
+    public VrData.RoomComponent selectedRoom;
+
     public static SceneComponentHandler Instance { get; private set; }
 
     private void Awake() {
@@ -46,41 +53,129 @@ public class SceneComponentHandler : MonoBehaviour
         }
     }
 
+    public void RefreshScenePanel() {
+        List<VrData.RoomComponent> sceneList = SessionHandler.Instance.VrDataRoomList;
+        bool isHavingScene = sceneList.Count > 0;
+        content.SetActive(isHavingScene);
+        noScenario.SetActive(!isHavingScene);
+    }
+
     public void SelectThumbnail(SceneThumbnail thumbnail) {
         if(currentSelectedThumbnail != null)
             currentSelectedThumbnail.DeselectScenario();
         currentSelectedThumbnail = thumbnail;
-        room = currentSelectedThumbnail.GetVrRoom();
+        selectedRoom = currentSelectedThumbnail.GetVrRoom();
         SetInput();
     }
 
     private void SetInput() {
-        inputName.text = room.roomName;
-        inputViewPointY.text = room.roomRotation.y.ToString();
+        string imageUrl = Path.Combine(StaticUrl.imageFolderPath, selectedRoom.roomTexture);
+        imageUrl = "..." + imageUrl.Substring(imageUrl.Length - 25);
+        inputImageUrl.text = imageUrl;
+        inputName.text = selectedRoom.roomName;
+        inputDescription.text = selectedRoom.roomDescription;
+        inputViewPointY.text = selectedRoom.roomRotation.y.ToString();
+    }
+
+    public void OnUpdateReplaceImage() {
+        string imageUrl = Path.Combine(StaticUrl.imageFolderPath, selectedRoom.roomTexture);
+        imageUrl = "..." + imageUrl.Substring(imageUrl.Length - 25);
+        inputImageUrl.text = imageUrl;
+        currentSelectedThumbnail.RefrestThumbnail();
     }
 
     public void OnUpdateSceneName() {
-        room.roomName = inputName.text;
+        selectedRoom.roomName = inputName.text;
         currentSelectedThumbnail.RefrestTextFooter();
+        VrDataHandler.Instance.SetScenarioNameList();
+    }
+
+    public void OnValueChangedSceneName() {
+        CheckDigitLetterSpaceCharacter(inputName);
+    }
+
+    public void OnUpdateSceneDescription() {
+        selectedRoom.roomDescription = inputDescription.text;
+    }
+
+    public void OnValueChangedSceneDescription() {
+        CheckDigitLetterSpaceCharacter(inputDescription);
     }
 
     public void OnUpdateViewPointY() {
         float deltaY = float.Parse(inputViewPointY.text);
         deltaY = deltaY >= 180 ? deltaY - 360 : deltaY;
         deltaY = deltaY <= -180 ? deltaY + 360 : deltaY;
-        room.roomRotation.y = deltaY;
+        selectedRoom.roomRotation.y = deltaY;
 
         SphereEditModeHandler.Instance.SetRoomRotation();
     }
 
     public void SetFromCurrentView() {
-        float deltaY = room.roomRotation.y - playerTransform.eulerAngles.y;
+        float deltaY = selectedRoom.roomRotation.y - playerTransform.eulerAngles.y;
         deltaY = deltaY >= 180 ? deltaY - 360 : deltaY;
         deltaY = deltaY <= -180 ? deltaY + 360 : deltaY;
-        room.roomRotation.y = deltaY;
+        selectedRoom.roomRotation.y = deltaY;
 
-        inputViewPointY.text = room.roomRotation.y.ToString();
+        inputViewPointY.text = selectedRoom.roomRotation.y.ToString();
         playerTransform.rotation = Quaternion.identity;
         SphereEditModeHandler.Instance.SetRoomRotation();
+    }
+
+    public void ConfirmSceneSetFirst() {
+        if (VrDataHandler.Instance.GetIndexByVRRoom(selectedRoom) != 0) {
+            ConfirmationHandler.Instance.ActivePanel("Set as first scene?", SceneSetFirst);
+        }
+    }
+
+    private void SceneSetFirst() {
+        VrDataHandler.Instance.SetAsFirstScenario(VrDataHandler.Instance.GetIndexByVRRoom(selectedRoom));
+    }
+
+    public void ConfirmSceneDelete() {
+        ConfirmationHandler.Instance.ActivePanel("Delete scene " + selectedRoom.roomName +
+            "?\nThis project will be auto saved", SceneDelete, null, false);
+    }
+
+    private void SceneDelete() {
+        VrDataHandler.Instance.DeleteRoomComponentByIndex(VrDataHandler.Instance.GetIndexByVRRoom(selectedRoom));
+    }
+
+    public void ConfirmSceneDuplicate() {
+        ConfirmationHandler.Instance.ActivePanel("Duplicate scene " + selectedRoom.roomName +
+            "?\nThis project will be auto saved", SceneDuplicate, null);
+    }
+
+    private void SceneDuplicate() {
+        SceneListHandler.Instance.SetDuplicateScene(selectedRoom);
+    }
+
+    public void ConfirmSceneEditPicture() {
+        ConfirmationHandler.Instance.ActivePanel("Change the picture of scene " + selectedRoom.roomName +
+            "?", OpenSceneEditPicture);
+    }
+
+    private void OpenSceneEditPicture() {
+        string imageFolderUrl = Path.GetDirectoryName(Path.Combine(StaticUrl.imageFolderPath, selectedRoom.roomTexture));
+        FileManager.Instance.OpenFile(FileType.image_video, VrDataHandler.Instance.ReplaceImageFile, imageFolderUrl);
+    }
+
+    public void AddAudio() {
+        AudioLibraryHandler.Instance.OpenLibrary();
+    }
+
+    private void CheckDigitLetterSpaceCharacter(InputField inputField) {
+        if (inputField.text.Length > 0) {
+            char c = inputField.text[inputField.text.Length - 1];
+            if (char.IsDigit(c) || char.IsLetter(c) || char.IsWhiteSpace(c)) {
+                return;
+            } else {
+                CullLastChar(inputField);
+            }
+        }
+    }
+
+    private void CullLastChar(InputField inputField) {
+        inputField.text = inputField.text.Substring(0, inputField.text.Length - 1);
     }
 }

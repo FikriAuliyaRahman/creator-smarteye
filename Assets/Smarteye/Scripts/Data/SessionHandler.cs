@@ -93,6 +93,7 @@ public class SessionHandler : MonoBehaviour
         string sData = reader.ReadToEnd();
         JsonUtility.FromJsonOverwrite(sData, currentVrData);
         reader.Close();
+        VrDataHandler.Instance.SetScenarioNameList();
     }
 
     public void WriteVrData() {

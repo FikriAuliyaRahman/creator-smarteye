@@ -19,6 +19,7 @@ public class MainManager : MonoBehaviour
         StartCoroutine(ServerUrlHandler.Instance.SetServerUrl());
         SessionHandler.Instance.ClearProjectData();
         SceneComponentHandler.Instance.ClearSceneComponent();
+        AudioLibraryHandler.Instance.InitHandler();
         OpenMain();
     }
 
