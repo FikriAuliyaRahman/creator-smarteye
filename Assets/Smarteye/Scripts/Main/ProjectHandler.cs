@@ -205,10 +205,17 @@ public class ProjectHandler : MonoBehaviour
 
         RecentProject recentProject = new RecentProject(SessionHandler.Instance.ProjectDataName, StaticUrl.projectPath);
         UpdateRecentProjectList(recentProject);
-
         addSceneThumbnail.RefreshStatus();
+
+        StartCoroutine(LoadProjectCo());
+    }
+
+    private IEnumerator LoadProjectCo() {
+        ProcessNotifHandler.Instance.ActivePanel("Initializing project...");
+        yield return StartCoroutine(AudioLibraryHandler.Instance.InitHandler());
+        yield return StartCoroutine(SceneListHandler.Instance.InitHandler());
+        SphereEditModeHandler.Instance.InitHandler();
         MainHandler.Instance.OpenContentEdit();
-        SceneListHandler.Instance.InitSceneThumbnail();
-        SphereEditModeHandler.Instance.InitSphere();
+        ProcessNotifHandler.Instance.Done();
     }
 }

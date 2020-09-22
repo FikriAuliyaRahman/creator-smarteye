@@ -17,9 +17,9 @@ public class MainManager : MonoBehaviour
     private IEnumerator Start() {
         yield return new WaitForEndOfFrame();
         StartCoroutine(ServerUrlHandler.Instance.SetServerUrl());
+        SessionHandler.Instance.ReadSettingData();
         SessionHandler.Instance.ClearProjectData();
         SceneComponentHandler.Instance.ClearSceneComponent();
-        AudioLibraryHandler.Instance.InitHandler();
         OpenMain();
     }
 

@@ -20,7 +20,7 @@ public class SphereEditModeHandler : MonoBehaviour
         }
     }
 
-    public void InitSphere() {
+    public void InitHandler() {
         List<VrData.RoomComponent> sceneList = SessionHandler.Instance.VrDataRoomList;
         bool isHavingScene = sceneList.Count > 0;
         if (!isHavingScene) {

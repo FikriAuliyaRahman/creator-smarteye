@@ -26,8 +26,8 @@ public class SceneListHandler : MonoBehaviour
         }
     }
 
-    public void InitSceneThumbnail() {
-        StartCoroutine(InitSceneThumbnailCo());
+    public IEnumerator InitHandler() {
+        yield return StartCoroutine(InitSceneThumbnailCo());
     }
 
     private IEnumerator InitSceneThumbnailCo() {

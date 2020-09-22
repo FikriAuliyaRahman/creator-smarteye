@@ -17,6 +17,11 @@ public class SceneComponentHandler : MonoBehaviour
     [SerializeField]
     private InputField inputViewPointY;
 
+
+    [Header("Audio Component")]
+    [SerializeField]
+    private AudioComponentObj audioComponentObj;
+
     [Header ("Other")]
     [SerializeField]
     private Transform playerTransform;
@@ -24,8 +29,9 @@ public class SceneComponentHandler : MonoBehaviour
     private GameObject content;
     [SerializeField]
     private GameObject noScenario;
-    private SceneThumbnail currentSelectedThumbnail;
     public VrData.RoomComponent selectedRoom;
+
+    private SceneThumbnail currentSelectedThumbnail;
 
     public static SceneComponentHandler Instance { get; private set; }
 
@@ -75,6 +81,7 @@ public class SceneComponentHandler : MonoBehaviour
         inputName.text = selectedRoom.roomName;
         inputDescription.text = selectedRoom.roomDescription;
         inputViewPointY.text = selectedRoom.roomRotation.y.ToString();
+        SetAudioComponent();
     }
 
     public void OnUpdateReplaceImage() {
@@ -161,7 +168,22 @@ public class SceneComponentHandler : MonoBehaviour
     }
 
     public void AddAudio() {
-        AudioLibraryHandler.Instance.OpenLibrary();
+        AudioLibraryHandler.Instance.OpenLibrary(AddAudioDone);
+    }
+
+    public void RemoveAudio() {
+        selectedRoom.roomAudio = "";
+        SetAudioComponent();
+    }
+
+    private void AddAudioDone(string fileName) {
+        selectedRoom.roomAudio = fileName;
+        SetAudioComponent();
+    }
+
+    private void SetAudioComponent() {
+        audioComponentObj.InitObj(AudioLibraryHandler.Instance.GetAudioFileByName(selectedRoom.roomAudio));
+        audioComponentObj.StopAudio();
     }
 
     private void CheckDigitLetterSpaceCharacter(InputField inputField) {

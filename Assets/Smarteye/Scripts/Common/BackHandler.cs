@@ -22,6 +22,9 @@ public class BackHandler : MonoBehaviour {
     }
 
     public void Back() {
+        if (ProcessNotifHandler.Instance.IsOverlayActive()) {
+            return;
+        }
         if (MessageHandler.Instance.IsOverlayActive()) {
             MessageHandler.Instance.Ok();
         } else if (ConfirmationHandler.Instance.IsOverlayActive()) {
