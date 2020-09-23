@@ -22,16 +22,13 @@ public class AudioComponentObj : MonoBehaviour
     private Sprite spritePause;
     [SerializeField]
     private Slider slider;
+    [SerializeField]
+    private AudioSource audioSource;
 
     private AudioLibraryHandler.AudioFile audioFile;
-    private AudioSource audioSource;
     private float clipLength;
     private string clipLengthString;
     private bool isSliderClicked;
-
-    private void Awake() {
-        audioSource = this.GetComponent<AudioSource>();
-    }
 
     public void InitObj(AudioLibraryHandler.AudioFile _audioFile) {
         bool audioAvailable = _audioFile != null;

@@ -10,6 +10,11 @@ public class MainHandler : PanelObject {
     private GameObject content_Edit;
     [SerializeField]
     private Text text_EditModeHeader;
+    [SerializeField]
+    private ComponentTab sceneComponentTab;
+    [SerializeField]
+    private ComponentTab hotspotComponentTab;
+    private ComponentTab currentComponentTab;
 
     public static MainHandler Instance { get; private set; }
 
@@ -19,11 +24,29 @@ public class MainHandler : PanelObject {
         } else {
             Destroy(this);
         }
+        sceneComponentTab.OnDeselect();
+        hotspotComponentTab.OnDeselect();
     }
 
     public void InitHandler() {
         SetOverlayToPanelHandler();
         OpenContentStart();
+    }
+
+    public void OpenSceneComponent() {
+        SetCurrentComponentTab(sceneComponentTab);
+    }
+
+    public void OpenHotspotComponent() {
+        SetCurrentComponentTab(hotspotComponentTab);
+    }
+
+    private void SetCurrentComponentTab(ComponentTab tab) {
+        if(currentComponentTab != null) {
+            currentComponentTab.OnDeselect();
+        }
+        currentComponentTab = tab;
+        currentComponentTab.OnSelect();
     }
 
     public void OpenContentStart() {
@@ -37,6 +60,7 @@ public class MainHandler : PanelObject {
         content_Start.SetActive(false);
         content_Edit.SetActive(true);
         SetEditModeHeader(SessionHandler.Instance.ProjectDataName);
+        OpenSceneComponent();
         ProjectHandler.Instance.InitHandler();
     }
 

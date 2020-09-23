@@ -17,7 +17,6 @@ public class SceneComponentHandler : MonoBehaviour
     [SerializeField]
     private InputField inputViewPointY;
 
-
     [Header("Audio Component")]
     [SerializeField]
     private AudioComponentObj audioComponentObj;
