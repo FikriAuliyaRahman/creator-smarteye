@@ -34,10 +34,12 @@ public class MainHandler : PanelObject {
     }
 
     public void OpenSceneComponent() {
+        if (string.IsNullOrEmpty(SessionHandler.Instance.ProjectDataName)) return;
         SetCurrentComponentTab(sceneComponentTab);
     }
 
     public void OpenHotspotComponent() {
+        if (string.IsNullOrEmpty(SessionHandler.Instance.ProjectDataName)) return;
         SetCurrentComponentTab(hotspotComponentTab);
     }
 

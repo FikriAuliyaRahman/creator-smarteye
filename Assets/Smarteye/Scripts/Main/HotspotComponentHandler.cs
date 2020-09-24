@@ -3,12 +3,26 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class HotspotComponentHandler : MonoBehaviour
-{
+public class HotspotComponentHandler : MonoBehaviour {
+    [Header("Hotspot Component")]
     [SerializeField]
     private RectTransform hotspotComponentContent;
     [SerializeField]
     private ObjectPool hotspotPool;
+    [SerializeField]
+    private Transform hotspotButtonContent;
+    [SerializeField]
+    private ObjectPool hotspotButtonPool;
+
+    [Header("Player & Camera Transform")]
+    [SerializeField]
+    private Transform playerTransform;
+    [SerializeField]
+    private Transform camTransform;
+
+    private VrData.RoomComponent selectedRoom;
+    private SceneThumbnail currentSceneThumbnail;
+    private HotspotObj currentHotspotObj;
 
     public static HotspotComponentHandler Instance { get; private set; }
 
@@ -20,31 +34,99 @@ public class HotspotComponentHandler : MonoBehaviour
         }
     }
 
+    private void OnEnable() {
+        StartCoroutine(OnEnableCo());
+    }
+
+    private IEnumerator OnEnableCo() {
+        yield return new WaitForEndOfFrame();
+        SceneListHandler.Instance.OnSelectThumbnail += OnSelectThumbnail;
+    }
+
+    private void OnDisable() {
+        SceneListHandler.Instance.OnSelectThumbnail -= OnSelectThumbnail;
+    }
+
+    public void OnSelectThumbnail(SceneThumbnail sceneThumbnail) {
+        currentSceneThumbnail = sceneThumbnail;
+        selectedRoom = currentSceneThumbnail.GetVrRoom();
+        currentHotspotObj = null;
+        SpawnAllHotspotObj();
+    }
+
     public void RefreshContentRect() {
         LayoutRebuilder.ForceRebuildLayoutImmediate(hotspotComponentContent);
     }
 
     public void SpawnAllHotspotObj() {
-        ResetAllAudioListObj();
+        ResetAllHotspotObj();
+        for (int i = 0; i < selectedRoom.roomButton.Count; i++) {
+            SpawnHotspotObj(selectedRoom.roomButton[i]);
+        }
     }
 
     public void AddNewHotspot() {
-        SpawnHotspotObj();
+        VrData.RoomButton newRoomButton = new VrData.RoomButton();
+        newRoomButton.buttonRotation = GetButtonRotationByCamera();
+        newRoomButton.roomTargetIndex = 0;
+        selectedRoom.roomButton.Add(newRoomButton);
+        SpawnHotspotObj(newRoomButton, true);
     }
 
-    private void SpawnHotspotObj() {
+    private Vector3 GetButtonRotationByCamera() {
+        float deltaX = camTransform.eulerAngles.x - selectedRoom.roomRotation.x;
+        deltaX = deltaX >= 180 ? deltaX - 360 : deltaX;
+        deltaX = deltaX <= -180 ? deltaX + 360 : deltaX;
+        float deltaY = playerTransform.eulerAngles.y - selectedRoom.roomRotation.y;
+        deltaY = deltaY >= 180 ? deltaY - 360 : deltaY;
+        deltaY = deltaY <= -180 ? deltaY + 360 : deltaY;
+        return new Vector3(deltaX, deltaY, 0);
+    }
+
+    private void SpawnHotspotObj(VrData.RoomButton roomButon, bool isSelect = false) {
         GameObject g = hotspotPool.GetObjectFromPool();
         Transform gT = g.transform;
         gT.SetParent(hotspotComponentContent);
         gT.localScale = Vector3.one;
         gT.SetAsLastSibling();
-        gT.GetComponent<HotspotObj>().InitObj();
+        HotspotObj hotspotObj = gT.GetComponent<HotspotObj>();
+        hotspotObj.InitObj(roomButon);
+        if (isSelect) {
+            hotspotObj.SelectHotspot();
+        } else {
+            hotspotObj.DeselectHotspot();
+        }
     }
 
-    private void ResetAllAudioListObj() {
+    public HotspotButton SpawnHotspotButton(HotspotObj hotspotObj) {
+        GameObject g = hotspotButtonPool.GetObjectFromPool();
+        Transform gT = g.transform;
+        gT.SetParent(hotspotButtonContent);
+        gT.localScale = Vector3.one;
+        gT.localPosition = Vector3.zero;
+        gT.SetAsLastSibling();
+        HotspotButton hotspoButtontObj = gT.GetComponent<HotspotButton>();
+        hotspoButtontObj.InitObj(hotspotObj);
+        return hotspoButtontObj;
+    }
+
+    public void DeleteHotspotPreviewComponent(HotspotObj hotspotObj) {
+        hotspotButtonPool.AddObjectToPool(hotspotObj.hotspotButton.gameObject);
+    }
+
+    private void ResetAllHotspotObj() {
         HotspotObj[] objs = hotspotComponentContent.GetComponentsInChildren<HotspotObj>();
         for (int i = 0; i < objs.Length; i++) {
+            objs[i].DeleteHotspotButton();
             hotspotPool.AddObjectToPool(objs[i].gameObject);
         }
+    }
+
+    public void SelectHospot(HotspotObj hotspotObj) {
+        if (currentHotspotObj == hotspotObj)
+            return;
+        if (currentHotspotObj != null)
+            currentHotspotObj.DeselectHotspot();
+        currentHotspotObj = hotspotObj;
     }
 }

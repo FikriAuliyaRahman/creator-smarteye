@@ -1316,6 +1316,36 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 179133605}
   m_CullTransparentMesh: 0
+--- !u!1 &194736611
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 194736612}
+  m_Layer: 0
+  m_Name: HotspotButtonContent
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &194736612
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 194736611}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 253568424}
+  m_RootOrder: 0
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &201935903
 GameObject:
   m_ObjectHideFlags: 0
@@ -1648,15 +1678,6 @@ MonoBehaviour:
   playerTransform: {fileID: 953927920}
   content: {fileID: 1130708327}
   noScenario: {fileID: 2120823643}
-  selectedRoom:
-    roomTexture: 
-    roomName: 
-    roomDescription: 
-    roomAudio: 
-    roomRotation: {x: 0, y: 0, z: 0}
-    roomMapPosition: {x: 0, y: 0}
-    roomButton: []
-    roomInfo: []
 --- !u!1 &253568423
 GameObject:
   m_ObjectHideFlags: 0
@@ -1684,6 +1705,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children:
+  - {fileID: 194736612}
   - {fileID: 1534268118}
   m_Father: {fileID: 496874640}
   m_RootOrder: 0
@@ -4670,6 +4692,7 @@ GameObject:
   - component: {fileID: 669830320}
   - component: {fileID: 669830321}
   - component: {fileID: 669830322}
+  - component: {fileID: 669830323}
   m_Layer: 0
   m_Name: HotspotComponentHandler
   m_TagString: Untagged
@@ -4705,6 +4728,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   hotspotComponentContent: {fileID: 992396391}
   hotspotPool: {fileID: 669830322}
+  hotspotButtonContent: {fileID: 0}
+  hotspotButtonPool: {fileID: 669830323}
+  playerTransform: {fileID: 953927920}
+  camTransform: {fileID: 963194228}
 --- !u!114 &669830322
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4718,6 +4745,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   objectPrefab: {fileID: 2908876065146235218, guid: 76da3537aa88cc2409b3e59747445768,
+    type: 3}
+--- !u!114 &669830323
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 669830319}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31567cb310c6bd84db6314b8afed4cfa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  objectPrefab: {fileID: 6541938638503793205, guid: e9e453b382b6b3342bd467ffc8b68672,
     type: 3}
 --- !u!1 &670871489
 GameObject:
@@ -11083,7 +11124,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 42f7db165b2ecad42a5239d116f2dc11, type: 3}
       propertyPath: m_RootOrder
-      value: 0
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 42f7db165b2ecad42a5239d116f2dc11, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -11096,6 +11137,18 @@ PrefabInstance:
     - target: {fileID: 400000, guid: 42f7db165b2ecad42a5239d116f2dc11, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 400000, guid: 42f7db165b2ecad42a5239d116f2dc11, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 400000, guid: 42f7db165b2ecad42a5239d116f2dc11, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 400000, guid: 42f7db165b2ecad42a5239d116f2dc11, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 10
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 42f7db165b2ecad42a5239d116f2dc11, type: 3}

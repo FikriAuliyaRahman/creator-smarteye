@@ -67,7 +67,7 @@ public class SceneThumbnail : MonoBehaviour
     }
 
     public void SelectScenario() {
-        SceneComponentHandler.Instance.SelectThumbnail(this);
+        SceneListHandler.Instance.SelectThumbnail(this);
         SphereEditModeHandler.Instance.SetSphere(sceneRoomComponent);
         outline.SetActive(true);
     }

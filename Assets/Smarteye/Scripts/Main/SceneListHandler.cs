@@ -1,4 +1,5 @@
 ﻿using Crosstales.FB.Demo;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -13,6 +14,7 @@ public class SceneListHandler : MonoBehaviour
     private Transform sceneListContent;
     [SerializeField]
     private SceneThumbnail currentSceneThumbnail;
+    public event Action<SceneThumbnail> OnSelectThumbnail;
 
     private string pathImageCache;
 
@@ -100,6 +102,8 @@ public class SceneListHandler : MonoBehaviour
         sceneThumbnail.InitScenarioRoomObj(sceneRoom);
         if (isSelect) {
             sceneThumbnail.SelectScenario();
+        } else {
+            sceneThumbnail.DeselectScenario();
         }
     }
 
@@ -121,5 +125,18 @@ public class SceneListHandler : MonoBehaviour
     public SceneThumbnail GetThumbnailByVrRoom(VrData.RoomComponent roomComponent) {
         List<SceneThumbnail> list = sceneListContent.GetComponentsInChildren<SceneThumbnail>().ToList();
         return list.Find(result => result.GetVrRoom() == roomComponent);
+    }
+
+    public VrData.RoomComponent GetCurrentVrRoom() {
+        return currentSceneThumbnail.GetVrRoom();
+    }
+
+    public void SelectThumbnail(SceneThumbnail thumbnail) {
+        if (currentSceneThumbnail == thumbnail)
+            return;
+        if (currentSceneThumbnail != null)
+            currentSceneThumbnail.DeselectScenario();
+        currentSceneThumbnail = thumbnail;
+        OnSelectThumbnail.Invoke(currentSceneThumbnail);
     }
 }

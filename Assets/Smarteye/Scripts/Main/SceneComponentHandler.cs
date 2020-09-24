@@ -28,9 +28,9 @@ public class SceneComponentHandler : MonoBehaviour
     private GameObject content;
     [SerializeField]
     private GameObject noScenario;
-    public VrData.RoomComponent selectedRoom;
 
-    private SceneThumbnail currentSelectedThumbnail;
+    private VrData.RoomComponent selectedRoom;
+    private SceneThumbnail currentSceneThumbnail;
 
     public static SceneComponentHandler Instance { get; private set; }
 
@@ -40,6 +40,25 @@ public class SceneComponentHandler : MonoBehaviour
         } else {
             Destroy(this);
         }
+    }
+
+    private void OnEnable() {
+        StartCoroutine(OnEnableCo());
+    }
+
+    private IEnumerator OnEnableCo() {
+        yield return new WaitForEndOfFrame();
+        SceneListHandler.Instance.OnSelectThumbnail += OnSelectThumbnail;
+    }
+
+    private void OnDisable() {
+        SceneListHandler.Instance.OnSelectThumbnail -= OnSelectThumbnail;
+    }
+
+    public void OnSelectThumbnail(SceneThumbnail sceneThumbnail) {
+        currentSceneThumbnail = sceneThumbnail;
+        selectedRoom = currentSceneThumbnail.GetVrRoom();
+        SetInput();
     }
 
     public void ClearSceneComponent() {
@@ -65,14 +84,6 @@ public class SceneComponentHandler : MonoBehaviour
         noScenario.SetActive(!isHavingScene);
     }
 
-    public void SelectThumbnail(SceneThumbnail thumbnail) {
-        if(currentSelectedThumbnail != null)
-            currentSelectedThumbnail.DeselectScenario();
-        currentSelectedThumbnail = thumbnail;
-        selectedRoom = currentSelectedThumbnail.GetVrRoom();
-        SetInput();
-    }
-
     private void SetInput() {
         string imageUrl = Path.Combine(StaticUrl.imageFolderPath, selectedRoom.roomTexture);
         imageUrl = "..." + imageUrl.Substring(imageUrl.Length - 25);
@@ -87,12 +98,12 @@ public class SceneComponentHandler : MonoBehaviour
         string imageUrl = Path.Combine(StaticUrl.imageFolderPath, selectedRoom.roomTexture);
         imageUrl = "..." + imageUrl.Substring(imageUrl.Length - 25);
         inputImageUrl.text = imageUrl;
-        currentSelectedThumbnail.RefrestThumbnail();
+        currentSceneThumbnail.RefrestThumbnail();
     }
 
     public void OnUpdateSceneName() {
         selectedRoom.roomName = inputName.text;
-        currentSelectedThumbnail.RefrestTextFooter();
+        currentSceneThumbnail.RefrestTextFooter();
         VrDataHandler.Instance.SetScenarioNameList();
     }
 

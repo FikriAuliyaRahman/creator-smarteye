@@ -135,7 +135,7 @@ public class VrDataHandler : MonoBehaviour
     }
 
     public void ReplaceImageFile(string newFilePath) {
-        string fileName = SceneComponentHandler.Instance.selectedRoom.roomTexture;
+        string fileName = SceneListHandler.Instance.GetCurrentVrRoom().roomTexture;
         string newFileName = Path.GetFileName(newFilePath);
         if (Path.GetExtension(fileName) != Path.GetExtension(newFileName)) {
             MessageHandler.Instance.ActivePanel("File extension must be the same");
