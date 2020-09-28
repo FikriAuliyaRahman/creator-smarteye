@@ -1,11 +1,15 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
 public enum HotspotType {
-    navigation,
-    popup
+    None,
+    Navigation,
+    Popup,
+    Audio
 }
 
 public class HotspotObj : MonoBehaviour
@@ -29,17 +33,11 @@ public class HotspotObj : MonoBehaviour
     [SerializeField]
     private InputField inputRotationY;
 
-    [Header("Navigation")]
+    [Header("Mouse Click Component")]
     [SerializeField]
-    private Dropdown dropdownNavigation;
-
-    [Header("Toggle Mouse Click")]
+    private Dropdown dropdownClikType;
     [SerializeField]
-    private Toggle toggleClickNavigation;
-    [SerializeField]
-    private Toggle toggleClickPopup;
-    [SerializeField]
-    private Toggle toggleClickAudio;
+    private Dropdown dropdownClickNavigation;
 
     [Header("Expand/Shrink Component")]
     [SerializeField]
@@ -68,7 +66,7 @@ public class HotspotObj : MonoBehaviour
     }
 
     private void OnEnable() {
-        if (roomButton != null) SetDropdownNavigation();
+        if (roomButton != null) SetDropdownClick();
     }
 
     public void DeleteHotspotButton() {
@@ -79,14 +77,23 @@ public class HotspotObj : MonoBehaviour
         roomButton = _roomButton;
         SetAsRoomButton();
         SpawnHotspotButton();
-        SetDropdownNavigation();
+        SetDropdownClick();
         OnShrink();
     }
 
-    private void SetDropdownNavigation() {
-        dropdownNavigation.ClearOptions();
-        dropdownNavigation.AddOptions(VrDataHandler.Instance.scenarioNameList);
-        dropdownNavigation.value = roomButton.roomTargetIndex;
+    private void SetDropdownClick() {
+        dropdownClikType.ClearOptions();
+        dropdownClikType.AddOptions(GetDataSourceTypes());
+        dropdownClikType.value = (int)type;
+
+        dropdownClickNavigation.ClearOptions();
+        dropdownClickNavigation.AddOptions(VrDataHandler.Instance.scenarioNameList);
+        dropdownClickNavigation.value = roomButton.roomTargetIndex;
+    }
+
+    private List<string> GetDataSourceTypes() {
+        List<string> listString = Enum.GetNames(typeof(HotspotType)).ToList();
+        return listString;
     }
 
     private void SpawnHotspotButton() {
@@ -94,9 +101,9 @@ public class HotspotObj : MonoBehaviour
     }
 
     private void SetAsRoomButton() {
-        type = HotspotType.navigation;
+        type = HotspotType.Navigation;
         textName.text = "Navigation";
-        toggleClickNavigation.isOn = true;
+        dropdownClikType.value = (int)type;
         SetFieldRotation(roomButton.buttonRotation);
     }
 
@@ -118,16 +125,21 @@ public class HotspotObj : MonoBehaviour
         hotspotRotation = new Vector3(deltaX, deltaY, hotspotRotation.z);
 
         switch (type) {
-            case HotspotType.navigation:
+            case HotspotType.None:
+
+            break;
+            case HotspotType.Navigation:
             roomButton.buttonRotation = hotspotRotation;
             break;
-            case HotspotType.popup:
+            case HotspotType.Popup:
+
+            break;
+            case HotspotType.Audio:
 
             break;
             default:
             break;
         }
-
         hotspotButton.UpdateRotation();
     }
 
@@ -141,7 +153,7 @@ public class HotspotObj : MonoBehaviour
     }
 
     public void OnDropdownNavigationEdit() {
-        roomButton.roomTargetIndex = dropdownNavigation.value;
+        roomButton.roomTargetIndex = dropdownClickNavigation.value;
     }
 
     private void OnExpand() {
@@ -167,5 +179,28 @@ public class HotspotObj : MonoBehaviour
         header.color = Color.clear;
         body.color = Color.clear;
         hotspotButton.DeselectHotspot();
+    }
+
+    public void ConfirmDeleteHotspot() {
+        ConfirmationHandler.Instance.ActivePanel("Delete hotspot?", DeleteHotspot, null, false);
+    }
+
+    private void DeleteHotspot() {
+        switch (type) {
+            case HotspotType.None:
+
+            break;
+            case HotspotType.Navigation:
+            HotspotComponentHandler.Instance.DeleteHostpot(this, roomButton);
+            break;
+            case HotspotType.Popup:
+
+            break;
+            case HotspotType.Audio:
+
+            break;
+            default:
+            break;
+        }
     }
 }

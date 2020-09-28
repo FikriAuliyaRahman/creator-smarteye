@@ -129,4 +129,10 @@ public class HotspotComponentHandler : MonoBehaviour {
             currentHotspotObj.DeselectHotspot();
         currentHotspotObj = hotspotObj;
     }
+
+    public void DeleteHostpot(HotspotObj hotspotObj, VrData.RoomButton roomButton) {
+        selectedRoom.roomButton.Remove(roomButton);
+        hotspotObj.DeleteHotspotButton();
+        hotspotPool.AddObjectToPool(hotspotObj.gameObject);
+    }
 }

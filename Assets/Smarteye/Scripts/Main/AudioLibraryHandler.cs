@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class AudioLibraryHandler : MonoBehaviour
 {
@@ -20,6 +21,8 @@ public class AudioLibraryHandler : MonoBehaviour
     private Transform audioLibraryContent;
     [SerializeField]
     private ObjectPool audioLibraryObjPool;
+    [SerializeField]
+    private Image contentEdit;
 
     private List<AudioFile> allAudioFile = new List<AudioFile>();
     private string fileNameCache;
@@ -43,12 +46,14 @@ public class AudioLibraryHandler : MonoBehaviour
     }
 
     public void CloseLibrary() {
+        contentEdit.enabled = true;
         audioLibrary.SetActive(false);
         ToastMessageHandler.Instance.DeactiveToastMessage();
         BackHandler.Instance.AssignBackEvent(null);
     }
 
     public void OpenLibrary(Action<string> _ChooseEvent) {
+        contentEdit.enabled = false;
         ChooseEvent = _ChooseEvent;
         audioLibrary.SetActive(true);
         SpawnAllAudioListObj();
