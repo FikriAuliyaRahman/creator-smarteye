@@ -63,6 +63,9 @@ public class HotspotComponentHandler : MonoBehaviour {
         for (int i = 0; i < selectedRoom.roomButton.Count; i++) {
             SpawnHotspotObj(selectedRoom.roomButton[i]);
         }
+        for (int i = 0; i < selectedRoom.roomInfo.Count; i++) {
+            SpawnHotspotObj(selectedRoom.roomInfo[i]);
+        }
     }
 
     public void AddNewHotspot() {
@@ -83,14 +86,29 @@ public class HotspotComponentHandler : MonoBehaviour {
         return new Vector3(deltaX, deltaY, 0);
     }
 
-    private void SpawnHotspotObj(VrData.RoomButton roomButon, bool isSelect = false) {
+    private void SpawnHotspotObj(VrData.RoomButton roomButton, bool isSelect = false) {
         GameObject g = hotspotPool.GetObjectFromPool();
         Transform gT = g.transform;
         gT.SetParent(hotspotComponentContent);
         gT.localScale = Vector3.one;
         gT.SetAsLastSibling();
         HotspotObj hotspotObj = gT.GetComponent<HotspotObj>();
-        hotspotObj.InitObj(roomButon);
+        hotspotObj.InitObj(roomButton);
+        if (isSelect) {
+            hotspotObj.SelectHotspot();
+        } else {
+            hotspotObj.DeselectHotspot();
+        }
+    }
+
+    private void SpawnHotspotObj(VrData.RoomInfo roomInfo, bool isSelect = false) {
+        GameObject g = hotspotPool.GetObjectFromPool();
+        Transform gT = g.transform;
+        gT.SetParent(hotspotComponentContent);
+        gT.localScale = Vector3.one;
+        gT.SetAsLastSibling();
+        HotspotObj hotspotObj = gT.GetComponent<HotspotObj>();
+        hotspotObj.InitObj(roomInfo);
         if (isSelect) {
             hotspotObj.SelectHotspot();
         } else {
@@ -134,5 +152,15 @@ public class HotspotComponentHandler : MonoBehaviour {
         selectedRoom.roomButton.Remove(roomButton);
         hotspotObj.DeleteHotspotButton();
         hotspotPool.AddObjectToPool(hotspotObj.gameObject);
+    }
+
+    public void DeleteHostpot(HotspotObj hotspotObj, VrData.RoomInfo roomInfo) {
+        selectedRoom.roomInfo.Remove(roomInfo);
+        hotspotObj.DeleteHotspotButton();
+        hotspotPool.AddObjectToPool(hotspotObj.gameObject);
+    }
+
+    public VrData.RoomComponent GetSelectRoom() {
+        return selectedRoom;
     }
 }
