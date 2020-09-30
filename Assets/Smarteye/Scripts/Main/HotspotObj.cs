@@ -232,7 +232,7 @@ public class HotspotObj : MonoBehaviour
     }
 
     public void ConfigurePopup() {
-        ConfigurePopupHandler.Instance.OpenConfigure();
+        ConfigurePopupHandler.Instance.OpenConfigure(roomInfo);
     }
 
     public void ConfirmDeleteHotspot() {
