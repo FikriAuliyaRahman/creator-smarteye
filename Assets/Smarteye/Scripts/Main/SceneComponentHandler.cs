@@ -19,7 +19,9 @@ public class SceneComponentHandler : MonoBehaviour
 
     [Header("Audio Component")]
     [SerializeField]
-    private AudioComponentObj audioComponentObj;
+    private ObjectPool audioComponentPool;
+    [SerializeField]
+    private Transform audioComponentContent;
 
     [Header ("Other")]
     [SerializeField]
@@ -28,9 +30,14 @@ public class SceneComponentHandler : MonoBehaviour
     private GameObject content;
     [SerializeField]
     private GameObject noScenario;
+    [SerializeField]
+    private RectTransform bodyContent;
+    [SerializeField]
+    private RectTransform inputAudioContent;
 
     private VrData.RoomComponent selectedRoom;
     private SceneThumbnail currentSceneThumbnail;
+    public bool isPreview;
 
     public static SceneComponentHandler Instance { get; private set; }
 
@@ -49,15 +56,30 @@ public class SceneComponentHandler : MonoBehaviour
     private IEnumerator OnEnableCo() {
         yield return new WaitForEndOfFrame();
         SceneListHandler.Instance.OnSelectThumbnail += OnSelectThumbnail;
+        PreviewHandler.Instance.OnActivePreview += OnPreview;
+        MainHandler.Instance.OnActiveMain += OnMain;
     }
 
     private void OnDisable() {
         SceneListHandler.Instance.OnSelectThumbnail -= OnSelectThumbnail;
+        PreviewHandler.Instance.OnActivePreview -= OnPreview;
+        MainHandler.Instance.OnActiveMain -= OnMain;
+    }
+
+    private void OnPreview() {
+        isPreview = true;
+    }
+
+    private void OnMain() {
+        isPreview = false;
     }
 
     public void OnSelectThumbnail(SceneThumbnail sceneThumbnail) {
         currentSceneThumbnail = sceneThumbnail;
         selectedRoom = currentSceneThumbnail.GetVrRoom();
+        if (!isPreview) {
+            playerTransform.rotation = Quaternion.identity;
+        }
         SetInput();
     }
 
@@ -181,19 +203,57 @@ public class SceneComponentHandler : MonoBehaviour
         AudioLibraryHandler.Instance.OpenLibrary(AddAudioDone);
     }
 
-    public void RemoveAudio() {
-        selectedRoom.roomAudio = "";
+    public void RemoveAudio(string fileName) {
+        VrData.RoomAudio roomAudio = selectedRoom.roomAudio.Find(result => result.url == fileName);
+        selectedRoom.roomAudio.Remove(roomAudio);
         SetAudioComponent();
     }
 
     private void AddAudioDone(string fileName) {
-        selectedRoom.roomAudio = fileName;
+        if(selectedRoom.roomAudio.Exists(result => result.url == fileName)) {
+            MessageHandler.Instance.ActivePanel("Audio already exist!");
+            return;
+        }
+        VrData.RoomAudio roomAudio = new VrData.RoomAudio();
+        roomAudio.url = fileName;
+        roomAudio.volume = 100f;
+        roomAudio.isLoop = true;
+        selectedRoom.roomAudio.Add(roomAudio);
         SetAudioComponent();
     }
 
     private void SetAudioComponent() {
-        audioComponentObj.InitObj(AudioLibraryHandler.Instance.GetAudioFileByName(selectedRoom.roomAudio));
+        ResetAllAudioComponentObj();
+        for (int i = 0; i < selectedRoom.roomAudio.Count; i++) {
+            AudioComponentObj audioComponentObj = SpawnAudioComponentButton(selectedRoom.roomAudio[i]);
+        }
+        StartCoroutine(RebuildAudioLayoutCo());
+    }
+
+    private IEnumerator RebuildAudioLayoutCo() {
+        yield return new WaitForEndOfFrame();
+        LayoutRebuilder.ForceRebuildLayoutImmediate(inputAudioContent);
+        LayoutRebuilder.ForceRebuildLayoutImmediate(bodyContent);
+    }
+
+    private AudioComponentObj SpawnAudioComponentButton(VrData.RoomAudio audio) {
+        GameObject g = audioComponentPool.GetObjectFromPool();
+        Transform gT = g.transform;
+        gT.SetParent(audioComponentContent);
+        gT.localScale = Vector3.one;
+        gT.localPosition = Vector3.zero;
+        gT.SetAsLastSibling();
+        AudioComponentObj audioComponentObj = gT.GetComponent<AudioComponentObj>();
+        audioComponentObj.InitObj(audio);
         audioComponentObj.StopAudio();
+        return audioComponentObj;
+    }
+
+    private void ResetAllAudioComponentObj() {
+        AudioComponentObj[] objs = audioComponentContent.GetComponentsInChildren<AudioComponentObj>();
+        for (int i = 0; i < objs.Length; i++) {
+            audioComponentPool.AddObjectToPool(objs[i].gameObject);
+        }
     }
 
     private void CheckDigitLetterSpaceCharacter(InputField inputField) {

@@ -79,6 +79,20 @@ public class ToastMessageHandler : MonoBehaviour
         messageRect.sizeDelta = new Vector2(GetMessageRectWidth(message) / canvas.scaleFactor, messageRect.sizeDelta.y);
     }
 
+    public void ActiveToastMessageWithTime(string message, float time) {
+        panel.SetActive(true);
+        icon.SetActive(false);
+
+        messageText.text = message;
+        messageRect.sizeDelta = new Vector2(GetMessageRectWidth(message) / canvas.scaleFactor, messageRect.sizeDelta.y);
+        StartCoroutine(ToastLiveTimeCo(time));
+    }
+
+    private IEnumerator ToastLiveTimeCo(float time) {
+        yield return new WaitForSeconds(time);
+        DeactiveToastMessage();
+    }
+
     public void DeactiveToastMessage() {
         panel.SetActive(false);
     }

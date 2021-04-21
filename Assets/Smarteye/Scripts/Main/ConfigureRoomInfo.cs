@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ConfigureCameraPreview : MonoBehaviour
+public class ConfigureRoomInfo : MonoBehaviour
 {
     public GameObject canvasInfo;
     public Text textTitle;
@@ -28,13 +28,13 @@ public class ConfigureCameraPreview : MonoBehaviour
     public void InitHandler(VrData.RoomInfo roomInfo) {
         currentInfoData = roomInfo;
         this.transform.localRotation = Quaternion.Euler(currentInfoData.buttonRotation);
-        UpdatePreview(currentInfoData.title, currentInfoData.info);
+        UpdatePreview(currentInfoData);
     }
 
-    public void UpdatePreview(string title, string info) {
-        textTitle.text = title;
-        textInfo.text = info;
-        SetInfoRectSize(info);
+    public void UpdatePreview(VrData.RoomInfo roomInfo) {
+        textTitle.text = roomInfo.title;
+        textInfo.text = roomInfo.info;
+        SetInfoRectSize(roomInfo.info);
     }
 
     private void SetInfoRectSize(string info) {

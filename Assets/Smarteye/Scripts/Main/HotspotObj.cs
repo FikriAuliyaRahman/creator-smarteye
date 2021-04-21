@@ -231,6 +231,19 @@ public class HotspotObj : MonoBehaviour
         hotspotButton.DeselectHotspot();
     }
 
+    public void InteractHotspot(HotspotButton hotspotButton) {
+        switch (type) {
+            case HotspotType.Navigation:
+            SceneListHandler.Instance.GetThumbnailByIndex(roomButton.roomTargetIndex).SelectScenario();
+            break;
+            case HotspotType.Popup:
+            hotspotButton.OpenRoomInfo(roomInfo);
+            break;
+            default:
+            break;
+        }
+    }
+
     public void ConfigurePopup() {
         ConfigurePopupHandler.Instance.OpenConfigure(roomInfo);
     }

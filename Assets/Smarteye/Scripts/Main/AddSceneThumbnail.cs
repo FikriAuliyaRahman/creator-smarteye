@@ -10,7 +10,7 @@ public class AddSceneThumbnail : MonoBehaviour
     [SerializeField]
     private Image button_Image;
     [SerializeField]
-    private ButtonWithSfx button;
+    private ButtonWithFx button;
     [SerializeField]
     private Image picture;
     [SerializeField]

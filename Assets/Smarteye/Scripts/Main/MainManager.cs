@@ -33,6 +33,16 @@ public class MainManager : MonoBehaviour
         LoadStartScene();
     }
 
+    public void SaveProject() {
+        SessionHandler.Instance.WriteVrData();
+        ToastMessageHandler.Instance.ActiveToastMessageWithTime("Project has been saved", 2f);
+    }
+
+    public void PreviewProject() {
+        PreviewHandler.Instance.InitHandler();
+        BackHandler.Instance.AssignBackEvent(MainHandler.Instance.SetHandler);
+    }
+
     public void LoadStartScene() {
         SceneLoader.Instance.LoadScene("Start");
     }

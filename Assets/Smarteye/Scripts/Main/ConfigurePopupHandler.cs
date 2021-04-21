@@ -13,7 +13,7 @@ public class ConfigurePopupHandler : MonoBehaviour
     [SerializeField]
     private GameObject configurePopup;
     [SerializeField]
-    private ConfigureCameraPreview configureCameraPreview;
+    private ConfigureRoomInfo configureRoomInfo;
     private VrData.RoomInfo currentRoomInfo;
 
     public static ConfigurePopupHandler Instance { get; private set; }
@@ -29,15 +29,15 @@ public class ConfigurePopupHandler : MonoBehaviour
 
     public void CloseConfigure() {
         configurePopup.SetActive(false);
-        configureCameraPreview.gameObject.SetActive(false);
+        configureRoomInfo.gameObject.SetActive(false);
         BackHandler.Instance.AssignBackEvent(null);
     }
 
     public void OpenConfigure(VrData.RoomInfo _currentRoomInfo) {
         currentRoomInfo = _currentRoomInfo;
         configurePopup.SetActive(true);
-        configureCameraPreview.gameObject.SetActive(true);
-        configureCameraPreview.InitHandler(currentRoomInfo);
+        configureRoomInfo.gameObject.SetActive(true);
+        configureRoomInfo.InitHandler(currentRoomInfo);
         BackHandler.Instance.AssignBackEvent(CloseConfigure);
         InitHandler();
     }
@@ -48,7 +48,10 @@ public class ConfigurePopupHandler : MonoBehaviour
     }
 
     public void OnTextFieldEdit() {
-        configureCameraPreview.UpdatePreview(input_Title.text, input_Info.text);
+        VrData.RoomInfo roomInfoCache = new VrData.RoomInfo();
+        roomInfoCache.title = input_Title.text;
+        roomInfoCache.info = input_Info.text;
+        configureRoomInfo.UpdatePreview(roomInfoCache);
     }
 
     public void OnSave() {

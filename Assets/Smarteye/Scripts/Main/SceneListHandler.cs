@@ -127,6 +127,11 @@ public class SceneListHandler : MonoBehaviour
         return list.Find(result => result.GetVrRoom() == roomComponent);
     }
 
+    public SceneThumbnail GetThumbnailByIndex(int index) {
+        List<SceneThumbnail> list = sceneListContent.GetComponentsInChildren<SceneThumbnail>().ToList();
+        return list[index];
+    }
+
     public VrData.RoomComponent GetCurrentVrRoom() {
         return currentSceneThumbnail.GetVrRoom();
     }

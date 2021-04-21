@@ -14,7 +14,7 @@ public class VrData : ScriptableObject {
         public string roomTexture;
         public string roomName;
         public string roomDescription;
-        public string roomAudio;
+        public List<RoomAudio> roomAudio = new List<RoomAudio>();
         public Vector3 roomRotation;
         public Vector2 roomMapPosition;
         public List<RoomButton> roomButton = new List<RoomButton>();
@@ -53,6 +53,12 @@ public class VrData : ScriptableObject {
         [TextArea]
         public string info;
         public Vector3 buttonRotation;
+    }
+    [Serializable]
+    public class RoomAudio {
+        public string url;
+        public float volume;
+        public bool isLoop;
     }
 
     public void SetNew(string _unitName) {

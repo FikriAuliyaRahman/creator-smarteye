@@ -26,16 +26,34 @@ public class CameraAreaViewer : MonoBehaviour
         resolution = new Vector2(Screen.width, Screen.height);
     }
 
+    private void OnEnable() {
+        StartCoroutine(LateOnEnableCo());
+    }
+
+    private IEnumerator LateOnEnableCo() {
+        yield return new WaitForEndOfFrame();
+        MainHandler.Instance.OnActiveMain += SetMainMode;
+        PreviewHandler.Instance.OnActivePreview += SetPreviewMode;
+    }
+
+    private void OnDisable() {
+        MainHandler.Instance.OnActiveMain -= SetMainMode;
+        PreviewHandler.Instance.OnActivePreview -= SetPreviewMode;
+    }
+
     private void Start() {
         SetCameraViewportRect();
+    }
+
+    public void SetPreviewMode() {
+        cam.rect = new Rect(0, 0, 1, 1);
+    }
+
+    public void SetMainMode() {
         cam.rect = camViewerRec;
     }
 
-    private void Update() {
-        //playerRotY = Mathf.Floor(player.localEulerAngles.y);
-        //float degree = playerRotY >= 180 ? playerRotY - 360: playerRotY;
-        //string message = "View : " + degree.ToString();
-        //text_ViewOrientation.text = message;
+    private void UpdateCameraViewport() {
         if (resolution.x != Screen.width || resolution.y != Screen.height) {
             SetCameraViewportRect();
             resolution.x = Screen.width;

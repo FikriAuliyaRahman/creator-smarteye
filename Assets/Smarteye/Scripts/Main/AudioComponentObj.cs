@@ -13,6 +13,10 @@ public class AudioComponentObj : MonoBehaviour
     [SerializeField]
     private Text text_Name;
     [SerializeField]
+    private InputField input_Volume;
+    [SerializeField]
+    private Toggle toggle_IsLoop;
+    [SerializeField]
     private Text text_Time;
     [SerializeField]
     private Image image_State;
@@ -25,19 +29,23 @@ public class AudioComponentObj : MonoBehaviour
     [SerializeField]
     private AudioSource audioSource;
 
+    private VrData.RoomAudio roomAudio;
     private AudioLibraryHandler.AudioFile audioFile;
     private float clipLength;
     private string clipLengthString;
     private bool isSliderClicked;
 
-    public void InitObj(AudioLibraryHandler.AudioFile _audioFile) {
-        bool audioAvailable = _audioFile != null;
+    public void InitObj(VrData.RoomAudio _roomAudio) {
+        roomAudio = _roomAudio;
+        audioFile = AudioLibraryHandler.Instance.GetAudioFileByName(roomAudio.url);
+        bool audioAvailable = audioFile != null;
         availablePanel.SetActive(audioAvailable);
         nonePanel.SetActive(!audioAvailable);
         isSliderClicked = false;
         if (!audioAvailable) return;
-        audioFile = _audioFile;
         text_Name.text = audioFile.fileName;
+        input_Volume.text = roomAudio.volume.ToString();
+        toggle_IsLoop.isOn = roomAudio.isLoop;
         audioSource.clip = audioFile.clip;
         clipLength = audioSource.clip.length;
         clipLengthString = TimeFloatToString(clipLength);
@@ -49,6 +57,14 @@ public class AudioComponentObj : MonoBehaviour
         if (audioSource.isPlaying) {
             UpdateSliderAndTime();
         }
+    }
+
+    public void OnLoopToggle(bool isTrue) {
+        roomAudio.isLoop = isTrue;
+    }
+
+    public void OnVolumeChange() {
+        roomAudio.volume = float.Parse(input_Volume.text);
     }
 
     public void OnSliderClicked(bool isClicked) {
@@ -90,7 +106,7 @@ public class AudioComponentObj : MonoBehaviour
 
     public void RemoveAudio() {
         StopAudio();
-        SceneComponentHandler.Instance.RemoveAudio();
+        SceneComponentHandler.Instance.RemoveAudio(audioFile.fileName);
     }
 
     private string TimeFloatToString(float time) {

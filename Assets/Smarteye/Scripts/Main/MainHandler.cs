@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -15,6 +16,7 @@ public class MainHandler : PanelObject {
     [SerializeField]
     private ComponentTab hotspotComponentTab;
     private ComponentTab currentComponentTab;
+    public event Action OnActiveMain;
 
     public static MainHandler Instance { get; private set; }
 
@@ -30,7 +32,13 @@ public class MainHandler : PanelObject {
 
     public void InitHandler() {
         SetOverlayToPanelHandler();
+        OnActiveMain();
         OpenContentStart();
+    }
+
+    public void SetHandler() {
+        SetOverlayToPanelHandler();
+        OnActiveMain();
     }
 
     public void OpenSceneComponent() {
