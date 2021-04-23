@@ -43,6 +43,9 @@ public class VrData : ScriptableObject {
     [Serializable]
     public class RoomButton {
         public int roomTargetIndex;
+        public string icon;
+        public float size;
+        public bool hovered;
         public Vector3 buttonRotation;
     }
 
@@ -54,11 +57,70 @@ public class VrData : ScriptableObject {
         public string info;
         public Vector3 buttonRotation;
     }
+
+    [Serializable]
+    public class VideoPopups {
+        public string icon;
+        public float size;
+        public Vector3 iconRotation;
+        public VideoContent content;
+    }
+
+    [Serializable]
+    public class ImageSlidePopup {
+        public string icon;
+        public float size;
+        public bool hovered;
+        public string iconHover;
+        public Vector3 iconRotation;
+        public ImageContent content;
+    }
+
+    [Serializable]
+    public class SliderPopups {
+        public Vector3 iconRotation;
+        public string icon;
+        public float size;
+        public SliderContent content;
+    }
+
     [Serializable]
     public class RoomAudio {
         public string url;
         public float volume;
         public bool isLoop;
+    }
+
+    [Serializable]
+    public class VideoContent {
+        public string description;
+        public string videoUrl;
+        public string videoId;
+    }
+
+    [Serializable]
+    public class ImageContent {
+        public string title;
+        public List<ImageSlide> slides = new List<ImageSlide>();
+    }
+
+    [Serializable]
+    public class ImageSlide {
+        public string imgUrl;
+        public string caption;
+    }
+
+    [Serializable]
+    public class SliderContent {
+        public string title;
+        public List<SliderGallery> gallery = new List<SliderGallery>();
+        public List<string> clients = new List<string>();
+    }
+
+    [Serializable]
+    public class SliderGallery {
+        public string imgUrl;
+        public string description;
     }
 
     public void SetNew(string _unitName) {

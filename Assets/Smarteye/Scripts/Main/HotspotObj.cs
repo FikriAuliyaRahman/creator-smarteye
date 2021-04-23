@@ -235,6 +235,7 @@ public class HotspotObj : MonoBehaviour
         switch (type) {
             case HotspotType.Navigation:
             SceneListHandler.Instance.GetThumbnailByIndex(roomButton.roomTargetIndex).SelectScenario();
+            SceneComponentHandler.Instance.PlayAudioPreview();
             break;
             case HotspotType.Popup:
             hotspotButton.OpenRoomInfo(roomInfo);

@@ -35,6 +35,7 @@ public class SceneComponentHandler : MonoBehaviour
     [SerializeField]
     private RectTransform inputAudioContent;
 
+    private List<AudioSource> audioSourceList = new List<AudioSource>();
     private VrData.RoomComponent selectedRoom;
     private SceneThumbnail currentSceneThumbnail;
     public bool isPreview;
@@ -68,10 +69,12 @@ public class SceneComponentHandler : MonoBehaviour
 
     private void OnPreview() {
         isPreview = true;
+        PlayAudioPreview();
     }
 
     private void OnMain() {
         isPreview = false;
+        StopAudioPreview();
     }
 
     public void OnSelectThumbnail(SceneThumbnail sceneThumbnail) {
@@ -228,6 +231,34 @@ public class SceneComponentHandler : MonoBehaviour
             AudioComponentObj audioComponentObj = SpawnAudioComponentButton(selectedRoom.roomAudio[i]);
         }
         StartCoroutine(RebuildAudioLayoutCo());
+    }
+
+    public void PlayAudioPreview() {
+        StopAudioPreview();
+        SpawnAudioPreview();
+        for (int i = 0; i < selectedRoom.roomAudio.Count; i++) {
+            AudioLibraryHandler.AudioFile audioFile = AudioLibraryHandler.Instance.GetAudioFileByName(selectedRoom.roomAudio[i].url);
+            audioSourceList[i].clip = audioFile.clip;
+            audioSourceList[i].volume = selectedRoom.roomAudio[i].volume / 100f;
+            audioSourceList[i].loop = selectedRoom.roomAudio[i].isLoop;
+            audioSourceList[i].Play();
+        }
+    }
+
+    private void SpawnAudioPreview() {
+        for (int i = 0; i < selectedRoom.roomAudio.Count; i++) {
+            if(audioSourceList.Count < selectedRoom.roomAudio.Count) {
+                AudioSource newAudioSource = this.gameObject.AddComponent<AudioSource>();
+                audioSourceList.Add(newAudioSource);
+            }
+        }
+    }
+
+    private void StopAudioPreview() {
+        for (int i = 0; i < audioSourceList.Count; i++) {
+            audioSourceList[i].Stop();
+            audioSourceList[i].clip = null;
+        }
     }
 
     private IEnumerator RebuildAudioLayoutCo() {

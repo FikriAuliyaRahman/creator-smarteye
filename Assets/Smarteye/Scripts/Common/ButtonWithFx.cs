@@ -27,16 +27,12 @@ public class ButtonWithFx : Button
     public override void OnPointerExit(PointerEventData eventData) {
         if (!interactable)
             return;
-        if (cursor == null)
-            cursor = Resources.Load<Texture2D>("Textures/cursor_hover");
         Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
     }
 
     protected override void OnDisable() {
         if (!interactable)
             return;
-        if (cursor == null)
-            cursor = Resources.Load<Texture2D>("Textures/cursor_hover");
         Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
     }
 }
