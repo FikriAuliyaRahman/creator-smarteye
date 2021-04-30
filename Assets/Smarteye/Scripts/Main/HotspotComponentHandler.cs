@@ -160,6 +160,18 @@ public class HotspotComponentHandler : MonoBehaviour {
         hotspotPool.AddObjectToPool(hotspotObj.gameObject);
     }
 
+    public void DeleteHostpot(HotspotObj hotspotObj, VrData.ImageSlidePopup imageSlidePopup) {
+        selectedRoom.imageSlidePopup.Remove(imageSlidePopup);
+        hotspotObj.DeleteHotspotButton();
+        hotspotPool.AddObjectToPool(hotspotObj.gameObject);
+    }
+
+    public void DeleteHostpot(HotspotObj hotspotObj, VrData.VideoPopups videoPopups) {
+        selectedRoom.videoPopups.Remove(videoPopups);
+        hotspotObj.DeleteHotspotButton();
+        hotspotPool.AddObjectToPool(hotspotObj.gameObject);
+    }
+
     public VrData.RoomComponent GetSelectRoom() {
         return selectedRoom;
     }

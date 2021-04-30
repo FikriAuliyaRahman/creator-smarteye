@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ConfigurePopupHandler : MonoBehaviour
+public class ConfigRoomInfoPopup : MonoBehaviour
 {
     [SerializeField]
     private InputField input_Title;
@@ -11,12 +11,12 @@ public class ConfigurePopupHandler : MonoBehaviour
     private InputField input_Info;
 
     [SerializeField]
-    private GameObject configurePopup;
+    private GameObject configureTextPopup;
     [SerializeField]
-    private ConfigureRoomInfo configureRoomInfo;
+    private ConfigRoomInfo configureRoomInfo;
     private VrData.RoomInfo currentRoomInfo;
 
-    public static ConfigurePopupHandler Instance { get; private set; }
+    public static ConfigRoomInfoPopup Instance { get; private set; }
 
     private void Awake() {
         if (Instance == null) {
@@ -24,18 +24,18 @@ public class ConfigurePopupHandler : MonoBehaviour
         } else {
             Destroy(this);
         }
-        configurePopup.SetActive(false);
+        configureTextPopup.SetActive(false);
     }
 
     public void CloseConfigure() {
-        configurePopup.SetActive(false);
+        configureTextPopup.SetActive(false);
         configureRoomInfo.gameObject.SetActive(false);
         BackHandler.Instance.AssignBackEvent(null);
     }
 
     public void OpenConfigure(VrData.RoomInfo _currentRoomInfo) {
         currentRoomInfo = _currentRoomInfo;
-        configurePopup.SetActive(true);
+        configureTextPopup.SetActive(true);
         configureRoomInfo.gameObject.SetActive(true);
         configureRoomInfo.InitHandler(currentRoomInfo);
         BackHandler.Instance.AssignBackEvent(CloseConfigure);

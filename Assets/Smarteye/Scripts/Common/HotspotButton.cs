@@ -9,7 +9,7 @@ public class HotspotButton : MonoBehaviour
     [SerializeField]
     private GameObject canvasButton;
     [SerializeField]
-    private ConfigureRoomInfo configureRoomInfo;
+    private ConfigRoomInfo configureRoomInfo;
     [SerializeField]
     private HotspotObj hotspotObj;
     [SerializeField]

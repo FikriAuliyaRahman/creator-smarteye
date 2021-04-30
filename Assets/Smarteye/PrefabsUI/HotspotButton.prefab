@@ -365,6 +365,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: RoomInfo
       objectReference: {fileID: 0}
+    - target: {fileID: 2926678260992883844, guid: db3523d99534c2845949ec86273f2bfd,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2926678260992883845, guid: db3523d99534c2845949ec86273f2bfd,
         type: 3}
       propertyPath: m_LocalPosition.x

@@ -19,6 +19,8 @@ public class VrData : ScriptableObject {
         public Vector2 roomMapPosition;
         public List<RoomButton> roomButton = new List<RoomButton>();
         public List<RoomInfo> roomInfo = new List<RoomInfo>();
+        public List<ImageSlidePopup> imageSlidePopup = new List<ImageSlidePopup>();
+        public List<VideoPopups> videoPopups = new List<VideoPopups>();
 
         public RoomComponent(RoomComponent room) {
             roomTexture = room.roomTexture;
@@ -77,14 +79,6 @@ public class VrData : ScriptableObject {
     }
 
     [Serializable]
-    public class SliderPopups {
-        public Vector3 iconRotation;
-        public string icon;
-        public float size;
-        public SliderContent content;
-    }
-
-    [Serializable]
     public class RoomAudio {
         public string url;
         public float volume;
@@ -108,19 +102,6 @@ public class VrData : ScriptableObject {
     public class ImageSlide {
         public string imgUrl;
         public string caption;
-    }
-
-    [Serializable]
-    public class SliderContent {
-        public string title;
-        public List<SliderGallery> gallery = new List<SliderGallery>();
-        public List<string> clients = new List<string>();
-    }
-
-    [Serializable]
-    public class SliderGallery {
-        public string imgUrl;
-        public string description;
     }
 
     public void SetNew(string _unitName) {

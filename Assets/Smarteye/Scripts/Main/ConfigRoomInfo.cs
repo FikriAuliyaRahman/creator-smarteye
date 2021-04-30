@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ConfigureRoomInfo : MonoBehaviour
+public class ConfigRoomInfo : MonoBehaviour
 {
     public GameObject canvasInfo;
     public Text textTitle;
