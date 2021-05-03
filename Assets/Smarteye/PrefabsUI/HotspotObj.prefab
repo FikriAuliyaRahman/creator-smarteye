@@ -2279,7 +2279,7 @@ MonoBehaviour:
   body: {fileID: 2453670988606875585}
   inputRotationX: {fileID: 2872958044746275461}
   inputRotationY: {fileID: 2039456331638678539}
-  dropdownClikType: {fileID: 7665503224769958667}
+  dropdownClickType: {fileID: 7665503224769958667}
   dropdownClickNavigation: {fileID: 3289015922480046472}
   buttonConfigurePopup: {fileID: 4709741143170223071}
   spriteUp: {fileID: 21300000, guid: a5a20e1ba0e13ba4d900b2d5ceb76eba, type: 3}

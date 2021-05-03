@@ -3,19 +3,19 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ConfigImagePopup : MonoBehaviour {
+public class ConfigVideoPopup : MonoBehaviour {
     [SerializeField]
     private InputField input_Title;
     [SerializeField]
     private InputField input_Info;
 
     [SerializeField]
-    private GameObject configureImagePopup;
-    //[SerializeField]
-    //private ConfigRoomInfo configureRoomInfo;
-    private VrData.ImageSlidePopup currentImageSlidePopup;
+    private GameObject configureVideoPopup;
+    [SerializeField]
+    private ConfigVideo configureVideo;
+    private VrData.VideoPopups currentVideoPopups;
 
-    public static ConfigImagePopup Instance { get; private set; }
+    public static ConfigVideoPopup Instance { get; private set; }
 
     private void Awake() {
         if (Instance == null) {
@@ -23,20 +23,21 @@ public class ConfigImagePopup : MonoBehaviour {
         } else {
             Destroy(this);
         }
-        configureImagePopup.SetActive(false);
+        configureVideoPopup.SetActive(false);
+        configureVideo.gameObject.SetActive(false);
     }
 
     public void CloseConfigure() {
-        configureImagePopup.SetActive(false);
-        //configureRoomInfo.gameObject.SetActive(false);
+        configureVideoPopup.SetActive(false);
+        configureVideo.gameObject.SetActive(false);
         BackHandler.Instance.AssignBackEvent(null);
     }
 
-    public void OpenConfigure(VrData.ImageSlidePopup _currentImageSlidePopup) {
-        currentImageSlidePopup = _currentImageSlidePopup;
-        configureImagePopup.SetActive(true);
-        //configureRoomInfo.gameObject.SetActive(true);
-        //configureRoomInfo.InitHandler(currentRoomInfo);
+    public void OpenConfigure(VrData.VideoPopups _currentVideoPopups) {
+        currentVideoPopups = _currentVideoPopups;
+        configureVideoPopup.SetActive(true);
+        configureVideo.gameObject.SetActive(true);
+        configureVideo.InitHandler(currentVideoPopups);
         BackHandler.Instance.AssignBackEvent(CloseConfigure);
         InitHandler();
     }

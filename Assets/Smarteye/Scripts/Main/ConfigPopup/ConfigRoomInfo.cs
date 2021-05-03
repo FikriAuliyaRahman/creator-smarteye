@@ -6,6 +6,8 @@ using UnityEngine.UI;
 public class ConfigRoomInfo : MonoBehaviour
 {
     public GameObject canvasInfo;
+    [SerializeField]
+    private Transform cameraPreview;
     public Text textTitle;
     public Text textInfo;
     private VrData.RoomInfo currentInfoData;
@@ -28,6 +30,7 @@ public class ConfigRoomInfo : MonoBehaviour
     public void InitHandler(VrData.RoomInfo roomInfo) {
         currentInfoData = roomInfo;
         this.transform.localRotation = Quaternion.Euler(currentInfoData.buttonRotation);
+        cameraPreview.rotation = this.transform.rotation;
         UpdatePreview(currentInfoData);
     }
 

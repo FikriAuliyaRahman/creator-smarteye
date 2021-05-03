@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 public enum HotspotType {
     Navigation,
-    InfoPopup,
+    TextPopup,
     ImagePopup,
     VideoPopup
 }
@@ -36,7 +36,7 @@ public class HotspotObj : MonoBehaviour
 
     [Header("Mouse Click Component")]
     [SerializeField]
-    private Dropdown dropdownClikType;
+    private Dropdown dropdownClickType;
     [SerializeField]
     private Dropdown dropdownClickNavigation;
     [SerializeField]
@@ -98,9 +98,9 @@ public class HotspotObj : MonoBehaviour
     }
 
     private void SetDropdownClick() {
-        dropdownClikType.ClearOptions();
-        dropdownClikType.AddOptions(GetDataSourceTypes());
-        dropdownClikType.value = (int)type;
+        dropdownClickType.ClearOptions();
+        dropdownClickType.AddOptions(GetDataSourceTypes());
+        dropdownClickType.value = (int)type;
 
         if (roomButton != null) {
             dropdownClickNavigation.ClearOptions();
@@ -110,11 +110,17 @@ public class HotspotObj : MonoBehaviour
     }
 
     private List<string> GetDataSourceTypes() {
-        List<string> listString = Enum.GetNames(typeof(HotspotType)).ToList();
-        for (int i = 0; i < listString.Count; i++) {
-            listString[i] = Regex.Replace(Regex.Replace(listString[i], @"(\P{Ll})(\P{Ll}\p{Ll})","$1 $2"),@"(\p{Ll})(\P{Ll})","$1 $2");
+        List<string> listString = new List<string>();
+        var enumList = Enum.GetValues(typeof(HotspotType)).Cast<HotspotType>().ToList();
+        for (int i = 0; i < enumList.Count; i++) {
+            listString.Add(GetDataSourceTypes(enumList[i]));
         }
         return listString;
+    }
+
+    private string GetDataSourceTypes(HotspotType type) {
+        string myString = Enum.GetName(typeof(HotspotType), type);
+        return Regex.Replace(Regex.Replace(myString, @"(\P{Ll})(\P{Ll}\p{Ll})", "$1 $2"), @"(\p{Ll})(\P{Ll})", "$1 $2");
     }
 
     private void SpawnHotspotButton() {
@@ -124,7 +130,7 @@ public class HotspotObj : MonoBehaviour
     private void SetAsRoomButton(VrData.RoomButton _roomButton) {
         roomButton = _roomButton;
         type = HotspotType.Navigation;
-        textName.text = "Navigation";
+        textName.text = GetDataSourceTypes(type);
         SetFieldRotation(roomButton.buttonRotation);
         dropdownClickNavigation.gameObject.SetActive(true);
         buttonConfigurePopup.SetActive(false);
@@ -132,8 +138,8 @@ public class HotspotObj : MonoBehaviour
 
     private void SetAsRoomInfo(VrData.RoomInfo _roomInfo) {
         roomInfo = _roomInfo;
-        type = HotspotType.InfoPopup;
-        textName.text = "Info Popup";
+        type = HotspotType.TextPopup;
+        textName.text = GetDataSourceTypes(type);
         SetFieldRotation(roomInfo.buttonRotation);
         dropdownClickNavigation.gameObject.SetActive(false);
         buttonConfigurePopup.SetActive(true);
@@ -142,7 +148,7 @@ public class HotspotObj : MonoBehaviour
     private void SetAsImageSlidePopup(VrData.ImageSlidePopup _imageSlidePopup) {
         imageSlidePopup = _imageSlidePopup;
         type = HotspotType.ImagePopup;
-        textName.text = "Image Slide Popup";
+        textName.text = GetDataSourceTypes(type);
         SetFieldRotation(imageSlidePopup.iconRotation);
         dropdownClickNavigation.gameObject.SetActive(false);
         buttonConfigurePopup.SetActive(true);
@@ -151,7 +157,7 @@ public class HotspotObj : MonoBehaviour
     private void SetAsVideoPopups(VrData.VideoPopups _videoPopups) {
         videoPopups = _videoPopups;
         type = HotspotType.VideoPopup;
-        textName.text = "Video Popup";
+        textName.text = GetDataSourceTypes(type);
         SetFieldRotation(videoPopups.iconRotation);
         dropdownClickNavigation.gameObject.SetActive(false);
         buttonConfigurePopup.SetActive(true);
@@ -178,8 +184,14 @@ public class HotspotObj : MonoBehaviour
             case HotspotType.Navigation:
             roomButton.buttonRotation = hotspotRotation;
             break;
-            case HotspotType.InfoPopup:
+            case HotspotType.TextPopup:
             roomInfo.buttonRotation = hotspotRotation;
+            break;
+            case HotspotType.ImagePopup:
+            imageSlidePopup.iconRotation = hotspotRotation;
+            break;
+            case HotspotType.VideoPopup:
+            videoPopups.iconRotation = hotspotRotation;
             break;
             default:
             break;
@@ -201,8 +213,8 @@ public class HotspotObj : MonoBehaviour
     }
 
     public void OnDropdownClickTypeEdit() {
-        if (type == (HotspotType)dropdownClikType.value) return;
-        type = (HotspotType)dropdownClikType.value;
+        if (type == (HotspotType)dropdownClickType.value) return;
+        type = (HotspotType)dropdownClickType.value;
         VrData.RoomComponent selectedRoom = HotspotComponentHandler.Instance.GetSelectRoom();
         switch (type) {
             case HotspotType.Navigation:
@@ -214,7 +226,7 @@ public class HotspotObj : MonoBehaviour
             SetAsRoomButton(newRoomButton);
             break;
 
-            case HotspotType.InfoPopup:
+            case HotspotType.TextPopup:
             ClearComponentData(selectedRoom);
             VrData.RoomInfo newRoomInfo = new VrData.RoomInfo();
             newRoomInfo.buttonRotation = hotspotRotation;
@@ -292,14 +304,14 @@ public class HotspotObj : MonoBehaviour
             SceneListHandler.Instance.GetThumbnailByIndex(roomButton.roomTargetIndex).SelectScenario();
             SceneComponentHandler.Instance.PlayAudioPreview();
             break;
-            case HotspotType.InfoPopup:
+            case HotspotType.TextPopup:
             hotspotButton.OpenRoomInfo(roomInfo);
             break;
             case HotspotType.ImagePopup:
-            
+            hotspotButton.OpenImage(imageSlidePopup);
             break;
             case HotspotType.VideoPopup:
-            
+            hotspotButton.OpenVideo(videoPopups);
             break;
             default:
             break;
@@ -308,7 +320,7 @@ public class HotspotObj : MonoBehaviour
 
     public void ConfigurePopup() {
         switch (type) {
-            case HotspotType.InfoPopup:
+            case HotspotType.TextPopup:
             ConfigRoomInfoPopup.Instance.OpenConfigure(roomInfo);
             break;
             case HotspotType.ImagePopup:
@@ -331,7 +343,7 @@ public class HotspotObj : MonoBehaviour
             case HotspotType.Navigation:
             HotspotComponentHandler.Instance.DeleteHostpot(this, roomButton);
             break;
-            case HotspotType.InfoPopup:
+            case HotspotType.TextPopup:
             HotspotComponentHandler.Instance.DeleteHostpot(this, roomInfo);
             break;
             case HotspotType.ImagePopup:

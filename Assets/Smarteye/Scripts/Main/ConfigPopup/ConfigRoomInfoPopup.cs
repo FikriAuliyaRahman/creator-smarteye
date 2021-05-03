@@ -25,6 +25,7 @@ public class ConfigRoomInfoPopup : MonoBehaviour
             Destroy(this);
         }
         configureTextPopup.SetActive(false);
+        configureRoomInfo.gameObject.SetActive(false);
     }
 
     public void CloseConfigure() {

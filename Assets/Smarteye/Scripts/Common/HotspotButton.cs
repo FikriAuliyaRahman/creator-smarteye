@@ -11,6 +11,10 @@ public class HotspotButton : MonoBehaviour
     [SerializeField]
     private ConfigRoomInfo configureRoomInfo;
     [SerializeField]
+    private ConfigImage configureImage;
+    [SerializeField]
+    private ConfigVideo configureVideo;
+    [SerializeField]
     private HotspotObj hotspotObj;
     [SerializeField]
     private bool isPreview;
@@ -18,7 +22,7 @@ public class HotspotButton : MonoBehaviour
     private void OnEnable() {
         PreviewHandler.Instance.OnActivePreview += OnPreview;
         MainHandler.Instance.OnActiveMain += OnMain;
-        ClosePopUp();
+        DeactiveAllPopup();
     }
 
     private void OnDisable() {
@@ -28,12 +32,18 @@ public class HotspotButton : MonoBehaviour
 
     private void OnPreview() {
         isPreview = true;
-        ClosePopUp();
+        DeactiveAllPopup();
     }
 
     private void OnMain() {
         isPreview = false;
-        ClosePopUp();
+        DeactiveAllPopup();
+    }
+
+    public void DeactiveAllPopup() {
+        configureRoomInfo.canvasInfo.SetActive(false);
+        configureImage.canvasImage.SetActive(false);
+        configureVideo.canvasVideo.SetActive(false);
     }
 
     public void InitObj(HotspotObj _hotspotObj) {
@@ -59,6 +69,18 @@ public class HotspotButton : MonoBehaviour
         canvasButton.SetActive(false);
     }
 
+    public void OpenImage(VrData.ImageSlidePopup imagePopup) {
+        configureImage.UpdatePreview(imagePopup);
+        configureImage.canvasImage.SetActive(true);
+        canvasButton.SetActive(false);
+    }
+
+    public void OpenVideo(VrData.VideoPopups videoPopup) {
+        configureVideo.UpdatePreview(videoPopup);
+        configureVideo.canvasVideo.SetActive(true);
+        canvasButton.SetActive(false);
+    }
+
     public void SelectHotspot() {
         outline.SetActive(true);
     }
@@ -67,8 +89,8 @@ public class HotspotButton : MonoBehaviour
         outline.SetActive(false);
     }
 
-    public void ClosePopUp() {
-        configureRoomInfo.canvasInfo.SetActive(false);
+    public void ClosePopUp(GameObject popup) {
+        popup.SetActive(false);
         canvasButton.SetActive(true);
     }
 }
