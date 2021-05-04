@@ -20,7 +20,7 @@ public class VrData : ScriptableObject {
         public List<RoomButton> roomButton = new List<RoomButton>();
         public List<RoomInfo> roomInfo = new List<RoomInfo>();
         public List<ImageSlidePopup> imageSlidePopup = new List<ImageSlidePopup>();
-        public List<VideoPopups> videoPopups = new List<VideoPopups>();
+        public List<VideoSlidePopup> videoSlidePopup = new List<VideoSlidePopup>();
 
         public RoomComponent(RoomComponent room) {
             roomTexture = room.roomTexture;
@@ -61,21 +61,33 @@ public class VrData : ScriptableObject {
     }
 
     [Serializable]
-    public class VideoPopups {
+    public class VideoSlidePopup {
         public string icon;
         public float size;
         public Vector3 iconRotation;
-        public VideoContent content;
+        public VideoContent content = new VideoContent();
+
+        public void CopyData(VideoSlidePopup dataCopy) {
+            icon = dataCopy.icon;
+            size = dataCopy.size;
+            iconRotation = dataCopy.iconRotation;
+            content.CopyData(dataCopy.content);
+        }
     }
 
     [Serializable]
     public class ImageSlidePopup {
         public string icon;
         public float size;
-        public bool hovered;
-        public string iconHover;
         public Vector3 iconRotation;
-        public ImageContent content;
+        public ImageContent content = new ImageContent();
+
+        public void CopyData(ImageSlidePopup dataCopy) {
+            icon = dataCopy.icon;
+            size = dataCopy.size;
+            iconRotation = dataCopy.iconRotation;
+            content.CopyData(dataCopy.content);
+        }
     }
 
     [Serializable]
@@ -87,15 +99,50 @@ public class VrData : ScriptableObject {
 
     [Serializable]
     public class VideoContent {
+        public string title;
+        public List<VideoSlide> slides = new List<VideoSlide>();
+
+        public void CopyData(VideoContent dataCopy) {
+            title = dataCopy.title;
+            if(dataCopy.slides.Count == 0) {
+                VideoSlide slide = new VideoSlide();
+                slides.Add(slide);
+                return;
+            }
+            for (int i = 0; i < dataCopy.slides.Count; i++) {
+                VideoSlide slide = new VideoSlide();
+                slide.description = dataCopy.slides[i].description;
+                slide.videoURL = dataCopy.slides[i].videoURL;
+                slides.Add(slide);
+            }
+        }
+    }
+
+    [Serializable]
+    public class VideoSlide {
         public string description;
-        public string videoUrl;
-        public string videoId;
+        public string videoURL;
     }
 
     [Serializable]
     public class ImageContent {
         public string title;
         public List<ImageSlide> slides = new List<ImageSlide>();
+
+        public void CopyData(ImageContent dataCopy) {
+            title = dataCopy.title;
+            if (dataCopy.slides.Count == 0) {
+                ImageSlide slide = new ImageSlide();
+                slides.Add(slide);
+                return;
+            }
+            for (int i = 0; i < dataCopy.slides.Count; i++) {
+                ImageSlide slide = new ImageSlide();
+                slide.caption = dataCopy.slides[i].caption;
+                slide.imgUrl = dataCopy.slides[i].imgUrl;
+                slides.Add(slide);
+            }
+        }
     }
 
     [Serializable]

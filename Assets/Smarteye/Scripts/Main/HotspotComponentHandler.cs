@@ -66,6 +66,12 @@ public class HotspotComponentHandler : MonoBehaviour {
         for (int i = 0; i < selectedRoom.roomInfo.Count; i++) {
             SpawnHotspotObj(selectedRoom.roomInfo[i]);
         }
+        for (int i = 0; i < selectedRoom.imageSlidePopup.Count; i++) {
+            SpawnHotspotObj(selectedRoom.imageSlidePopup[i]);
+        }
+        for (int i = 0; i < selectedRoom.videoSlidePopup.Count; i++) {
+            SpawnHotspotObj(selectedRoom.videoSlidePopup[i]);
+        }
     }
 
     public void AddNewHotspot() {
@@ -109,6 +115,36 @@ public class HotspotComponentHandler : MonoBehaviour {
         gT.SetAsLastSibling();
         HotspotObj hotspotObj = gT.GetComponent<HotspotObj>();
         hotspotObj.InitObj(roomInfo);
+        if (isSelect) {
+            hotspotObj.SelectHotspot();
+        } else {
+            hotspotObj.DeselectHotspot();
+        }
+    }
+
+    private void SpawnHotspotObj(VrData.ImageSlidePopup imageSlidePopup, bool isSelect = false) {
+        GameObject g = hotspotPool.GetObjectFromPool();
+        Transform gT = g.transform;
+        gT.SetParent(hotspotComponentContent);
+        gT.localScale = Vector3.one;
+        gT.SetAsLastSibling();
+        HotspotObj hotspotObj = gT.GetComponent<HotspotObj>();
+        hotspotObj.InitObj(imageSlidePopup);
+        if (isSelect) {
+            hotspotObj.SelectHotspot();
+        } else {
+            hotspotObj.DeselectHotspot();
+        }
+    }
+
+    private void SpawnHotspotObj(VrData.VideoSlidePopup videoSlidePopup, bool isSelect = false) {
+        GameObject g = hotspotPool.GetObjectFromPool();
+        Transform gT = g.transform;
+        gT.SetParent(hotspotComponentContent);
+        gT.localScale = Vector3.one;
+        gT.SetAsLastSibling();
+        HotspotObj hotspotObj = gT.GetComponent<HotspotObj>();
+        hotspotObj.InitObj(videoSlidePopup);
         if (isSelect) {
             hotspotObj.SelectHotspot();
         } else {
@@ -166,8 +202,8 @@ public class HotspotComponentHandler : MonoBehaviour {
         hotspotPool.AddObjectToPool(hotspotObj.gameObject);
     }
 
-    public void DeleteHostpot(HotspotObj hotspotObj, VrData.VideoPopups videoPopups) {
-        selectedRoom.videoPopups.Remove(videoPopups);
+    public void DeleteHostpot(HotspotObj hotspotObj, VrData.VideoSlidePopup videoPopups) {
+        selectedRoom.videoSlidePopup.Remove(videoPopups);
         hotspotObj.DeleteHotspotButton();
         hotspotPool.AddObjectToPool(hotspotObj.gameObject);
     }

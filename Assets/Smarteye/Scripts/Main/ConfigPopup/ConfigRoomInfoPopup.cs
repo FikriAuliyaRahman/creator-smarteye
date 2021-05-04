@@ -11,6 +11,8 @@ public class ConfigRoomInfoPopup : MonoBehaviour
     private InputField input_Info;
 
     [SerializeField]
+    private Image content_Edit;
+    [SerializeField]
     private GameObject configureTextPopup;
     [SerializeField]
     private ConfigRoomInfo configureRoomInfo;
@@ -29,12 +31,14 @@ public class ConfigRoomInfoPopup : MonoBehaviour
     }
 
     public void CloseConfigure() {
+        content_Edit.enabled = true;
         configureTextPopup.SetActive(false);
         configureRoomInfo.gameObject.SetActive(false);
         BackHandler.Instance.AssignBackEvent(null);
     }
 
     public void OpenConfigure(VrData.RoomInfo _currentRoomInfo) {
+        content_Edit.enabled = false;
         currentRoomInfo = _currentRoomInfo;
         configureTextPopup.SetActive(true);
         configureRoomInfo.gameObject.SetActive(true);

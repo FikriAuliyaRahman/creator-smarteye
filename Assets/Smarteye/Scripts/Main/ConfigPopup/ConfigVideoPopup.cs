@@ -7,13 +7,17 @@ public class ConfigVideoPopup : MonoBehaviour {
     [SerializeField]
     private InputField input_Title;
     [SerializeField]
-    private InputField input_Info;
+    private InputField input_Caption;
 
+    [SerializeField]
+    private Image content_Edit;
     [SerializeField]
     private GameObject configureVideoPopup;
     [SerializeField]
     private ConfigVideo configureVideo;
-    private VrData.VideoPopups currentVideoPopups;
+    private VrData.VideoSlidePopup currentVideoPopups;
+    private VrData.VideoSlidePopup videoPopupsCache;
+    private int currentIndex = 0;
 
     public static ConfigVideoPopup Instance { get; private set; }
 
@@ -28,35 +32,49 @@ public class ConfigVideoPopup : MonoBehaviour {
     }
 
     public void CloseConfigure() {
+        content_Edit.enabled = true;
         configureVideoPopup.SetActive(false);
         configureVideo.gameObject.SetActive(false);
         BackHandler.Instance.AssignBackEvent(null);
     }
 
-    public void OpenConfigure(VrData.VideoPopups _currentVideoPopups) {
+    public void OpenConfigure(VrData.VideoSlidePopup _currentVideoPopups) {
+        content_Edit.enabled = false;
         currentVideoPopups = _currentVideoPopups;
+        InitHandler();
+        configureVideo.InitHandler(videoPopupsCache);
+        SelectSlide(currentIndex);
         configureVideoPopup.SetActive(true);
         configureVideo.gameObject.SetActive(true);
-        configureVideo.InitHandler(currentVideoPopups);
         BackHandler.Instance.AssignBackEvent(CloseConfigure);
-        InitHandler();
     }
 
     private void InitHandler() {
-        //input_Title.text = currentRoomInfo.title;
-        //input_Info.text = currentRoomInfo.info;
+        videoPopupsCache = new VrData.VideoSlidePopup();
+        videoPopupsCache.CopyData(currentVideoPopups);
+        currentIndex = 0;
+        input_Title.text = videoPopupsCache.content.title;
     }
 
-    public void OnTextFieldEdit() {
-        VrData.RoomInfo roomInfoCache = new VrData.RoomInfo();
-        roomInfoCache.title = input_Title.text;
-        roomInfoCache.info = input_Info.text;
-        //configureRoomInfo.UpdatePreview(roomInfoCache);
+    private void SelectSlide(int index) {
+        currentIndex = index;
+        input_Caption.text = videoPopupsCache.content.slides[currentIndex].description;
+        configureVideo.SelectSlide(currentIndex);
+    }
+
+    public void OnTitleFieldEdit() {
+        videoPopupsCache.content.title = input_Title.text;
+        SelectSlide(currentIndex);
+        configureVideo.UpdateTitle(input_Title.text);
+    }
+
+    public void OnCaptionFieldEdit() {
+        videoPopupsCache.content.slides[currentIndex].description = input_Caption.text;
+        configureVideo.UpdateCaption(input_Caption.text);
     }
 
     public void OnSave() {
-        //currentRoomInfo.title = input_Title.text;
-        //currentRoomInfo.info = input_Info.text;
+        currentVideoPopups.CopyData(videoPopupsCache);
         CloseConfigure();
     }
 }

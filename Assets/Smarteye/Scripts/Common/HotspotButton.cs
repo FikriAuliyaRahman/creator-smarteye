@@ -75,7 +75,7 @@ public class HotspotButton : MonoBehaviour
         canvasButton.SetActive(false);
     }
 
-    public void OpenVideo(VrData.VideoPopups videoPopup) {
+    public void OpenVideo(VrData.VideoSlidePopup videoPopup) {
         configureVideo.UpdatePreview(videoPopup);
         configureVideo.canvasVideo.SetActive(true);
         canvasButton.SetActive(false);

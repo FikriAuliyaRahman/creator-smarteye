@@ -7,13 +7,17 @@ public class ConfigImagePopup : MonoBehaviour {
     [SerializeField]
     private InputField input_Title;
     [SerializeField]
-    private InputField input_Info;
+    private InputField input_Caption;
 
+    [SerializeField]
+    private Image content_Edit;
     [SerializeField]
     private GameObject configureImagePopup;
     [SerializeField]
     private ConfigImage configureImage;
     private VrData.ImageSlidePopup currentImageSlidePopup;
+    private VrData.ImageSlidePopup imageSlidePopupCache;
+    private int currentIndex = 0;
 
     public static ConfigImagePopup Instance { get; private set; }
 
@@ -28,35 +32,49 @@ public class ConfigImagePopup : MonoBehaviour {
     }
 
     public void CloseConfigure() {
+        content_Edit.enabled = true;
         configureImagePopup.SetActive(false);
         configureImage.gameObject.SetActive(false);
         BackHandler.Instance.AssignBackEvent(null);
     }
 
     public void OpenConfigure(VrData.ImageSlidePopup _currentImageSlidePopup) {
+        content_Edit.enabled = false;
         currentImageSlidePopup = _currentImageSlidePopup;
+        InitHandler();
+        configureImage.InitHandler(imageSlidePopupCache);
+        SelectSlide(currentIndex);
         configureImagePopup.SetActive(true);
         configureImage.gameObject.SetActive(true);
-        configureImage.InitHandler(currentImageSlidePopup);
         BackHandler.Instance.AssignBackEvent(CloseConfigure);
-        InitHandler();
     }
 
     private void InitHandler() {
-        //input_Title.text = currentRoomInfo.title;
-        //input_Info.text = currentRoomInfo.info;
+        imageSlidePopupCache = new VrData.ImageSlidePopup();
+        imageSlidePopupCache.CopyData(currentImageSlidePopup);
+        currentIndex = 0;
+        input_Title.text = imageSlidePopupCache.content.title;
     }
 
-    public void OnTextFieldEdit() {
-        VrData.RoomInfo roomInfoCache = new VrData.RoomInfo();
-        roomInfoCache.title = input_Title.text;
-        roomInfoCache.info = input_Info.text;
-        //configureRoomInfo.UpdatePreview(roomInfoCache);
+    private void SelectSlide(int index) {
+        currentIndex = index;
+        input_Caption.text = imageSlidePopupCache.content.slides[currentIndex].caption;
+        configureImage.SelectSlide(currentIndex);
+    }
+
+    public void OnTitleFieldEdit() {
+        imageSlidePopupCache.content.title = input_Title.text;
+        SelectSlide(currentIndex);
+        configureImage.UpdateTitle(input_Title.text);
+    }
+
+    public void OnCaptionFieldEdit() {
+        imageSlidePopupCache.content.slides[currentIndex].caption = input_Caption.text;
+        configureImage.UpdateCaption(input_Caption.text);
     }
 
     public void OnSave() {
-        //currentRoomInfo.title = input_Title.text;
-        //currentRoomInfo.info = input_Info.text;
+        currentImageSlidePopup.CopyData(imageSlidePopupCache);
         CloseConfigure();
     }
 }

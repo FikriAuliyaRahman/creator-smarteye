@@ -60,7 +60,7 @@ public class HotspotObj : MonoBehaviour
     private VrData.RoomButton roomButton;
     private VrData.RoomInfo roomInfo;
     private VrData.ImageSlidePopup imageSlidePopup;
-    private VrData.VideoPopups videoPopups;
+    private VrData.VideoSlidePopup videoSlidePopup;
     public Vector3 hotspotRotation { get; private set; }
     public HotspotButton hotspotButton { get; private set; }
     private Color defaultColorHeader;
@@ -92,6 +92,20 @@ public class HotspotObj : MonoBehaviour
 
     public void InitObj(VrData.RoomInfo _roomInfo) {
         SetAsRoomInfo(_roomInfo);
+        SpawnHotspotButton();
+        SetDropdownClick();
+        OnShrink();
+    }
+
+    public void InitObj(VrData.ImageSlidePopup _imageSlidePopup) {
+        SetAsImageSlidePopup(_imageSlidePopup);
+        SpawnHotspotButton();
+        SetDropdownClick();
+        OnShrink();
+    }
+
+    public void InitObj(VrData.VideoSlidePopup _videoSlidePopup) {
+        SetAsVideoSlidePopup(_videoSlidePopup);
         SpawnHotspotButton();
         SetDropdownClick();
         OnShrink();
@@ -154,11 +168,11 @@ public class HotspotObj : MonoBehaviour
         buttonConfigurePopup.SetActive(true);
     }
 
-    private void SetAsVideoPopups(VrData.VideoPopups _videoPopups) {
-        videoPopups = _videoPopups;
+    private void SetAsVideoSlidePopup(VrData.VideoSlidePopup _videoSlidePopup) {
+        videoSlidePopup = _videoSlidePopup;
         type = HotspotType.VideoPopup;
         textName.text = GetDataSourceTypes(type);
-        SetFieldRotation(videoPopups.iconRotation);
+        SetFieldRotation(videoSlidePopup.iconRotation);
         dropdownClickNavigation.gameObject.SetActive(false);
         buttonConfigurePopup.SetActive(true);
     }
@@ -191,7 +205,7 @@ public class HotspotObj : MonoBehaviour
             imageSlidePopup.iconRotation = hotspotRotation;
             break;
             case HotspotType.VideoPopup:
-            videoPopups.iconRotation = hotspotRotation;
+            videoSlidePopup.iconRotation = hotspotRotation;
             break;
             default:
             break;
@@ -244,10 +258,10 @@ public class HotspotObj : MonoBehaviour
 
             case HotspotType.VideoPopup:
             ClearComponentData(selectedRoom);
-            VrData.VideoPopups newVideoPopups = new VrData.VideoPopups();
+            VrData.VideoSlidePopup newVideoPopups = new VrData.VideoSlidePopup();
             newVideoPopups.iconRotation = hotspotRotation;
-            selectedRoom.videoPopups.Add(newVideoPopups);
-            SetAsVideoPopups(newVideoPopups);
+            selectedRoom.videoSlidePopup.Add(newVideoPopups);
+            SetAsVideoSlidePopup(newVideoPopups);
             break;
             default:
             break;
@@ -267,8 +281,8 @@ public class HotspotObj : MonoBehaviour
             selectedRoom.imageSlidePopup.Remove(imageSlidePopup);
             roomInfo = null;
         }
-        if (selectedRoom.videoPopups.Contains(videoPopups)) {
-            selectedRoom.videoPopups.Remove(videoPopups);
+        if (selectedRoom.videoSlidePopup.Contains(videoSlidePopup)) {
+            selectedRoom.videoSlidePopup.Remove(videoSlidePopup);
             roomInfo = null;
         }
     }
@@ -311,7 +325,7 @@ public class HotspotObj : MonoBehaviour
             hotspotButton.OpenImage(imageSlidePopup);
             break;
             case HotspotType.VideoPopup:
-            hotspotButton.OpenVideo(videoPopups);
+            hotspotButton.OpenVideo(videoSlidePopup);
             break;
             default:
             break;
@@ -327,7 +341,7 @@ public class HotspotObj : MonoBehaviour
             ConfigImagePopup.Instance.OpenConfigure(imageSlidePopup);
             break;
             case HotspotType.VideoPopup:
-            ConfigVideoPopup.Instance.OpenConfigure(videoPopups);
+            ConfigVideoPopup.Instance.OpenConfigure(videoSlidePopup);
             break;
             default:
             break;
@@ -350,7 +364,7 @@ public class HotspotObj : MonoBehaviour
             HotspotComponentHandler.Instance.DeleteHostpot(this, imageSlidePopup);
             break;
             case HotspotType.VideoPopup:
-            HotspotComponentHandler.Instance.DeleteHostpot(this, videoPopups);
+            HotspotComponentHandler.Instance.DeleteHostpot(this, videoSlidePopup);
             break;
             default:
             break;
