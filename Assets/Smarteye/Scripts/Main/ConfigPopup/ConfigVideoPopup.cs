@@ -8,6 +8,8 @@ public class ConfigVideoPopup : MonoBehaviour {
     private InputField input_Title;
     [SerializeField]
     private InputField input_Caption;
+    [SerializeField]
+    private InputField input_VideoUrl;
 
     [SerializeField]
     private Image content_Edit;
@@ -15,6 +17,13 @@ public class ConfigVideoPopup : MonoBehaviour {
     private GameObject configureVideoPopup;
     [SerializeField]
     private ConfigVideo configureVideo;
+
+    [Header("Slide Component")]
+    [SerializeField]
+    private Transform slideNumberContent;
+    [SerializeField]
+    private ObjectPool slideNumberPool;
+
     private VrData.VideoSlidePopup currentVideoPopups;
     private VrData.VideoSlidePopup videoPopupsCache;
     private int currentIndex = 0;
@@ -43,9 +52,9 @@ public class ConfigVideoPopup : MonoBehaviour {
         currentVideoPopups = _currentVideoPopups;
         InitHandler();
         configureVideo.InitHandler(videoPopupsCache);
-        SelectSlide(currentIndex);
         configureVideoPopup.SetActive(true);
         configureVideo.gameObject.SetActive(true);
+        SelectSlide(currentIndex);
         BackHandler.Instance.AssignBackEvent(CloseConfigure);
     }
 
@@ -54,12 +63,19 @@ public class ConfigVideoPopup : MonoBehaviour {
         videoPopupsCache.CopyData(currentVideoPopups);
         currentIndex = 0;
         input_Title.text = videoPopupsCache.content.title;
+        SpawnAllSlideNumber();
     }
 
     private void SelectSlide(int index) {
+        SlideNumber[] slideNumberList = slideNumberContent.GetComponentsInChildren<SlideNumber>();
+        if(slideNumberList.Length > currentIndex) {
+            slideNumberList[currentIndex].Deselect();
+        }
         currentIndex = index;
         input_Caption.text = videoPopupsCache.content.slides[currentIndex].description;
+        input_VideoUrl.text = videoPopupsCache.content.slides[currentIndex].videoURL;
         configureVideo.SelectSlide(currentIndex);
+        slideNumberList[currentIndex].Select();
     }
 
     public void OnTitleFieldEdit() {
@@ -73,8 +89,55 @@ public class ConfigVideoPopup : MonoBehaviour {
         configureVideo.UpdateCaption(input_Caption.text);
     }
 
+    public void OnVideoUrlFieldEdit() {
+        videoPopupsCache.content.slides[currentIndex].videoURL = input_VideoUrl.text;
+        configureVideo.UpdateVideoUrl();
+    }
+
     public void OnSave() {
         currentVideoPopups.CopyData(videoPopupsCache);
         CloseConfigure();
+    }
+
+    private void SpawnSlideNumber(int index) {
+        GameObject g = slideNumberPool.GetObjectFromPool();
+        Transform gTransform = g.transform;
+        gTransform.SetParent(slideNumberContent);
+        gTransform.localScale = Vector3.one;
+        gTransform.localPosition = Vector3.zero;
+        gTransform.SetAsLastSibling();
+        SlideNumber slideNumber = gTransform.GetComponent<SlideNumber>();
+        slideNumber.InitObj(index, SelectSlide);
+        slideNumber.Deselect();
+    }
+
+    public void SpawnAllSlideNumber() {
+        ResetAllSlideNumber();
+        for (int i = 0; i < videoPopupsCache.content.slides.Count; i++) {
+            SpawnSlideNumber(i);
+        }
+    }
+
+    private void ResetAllSlideNumber() {
+        SlideNumber[] list = slideNumberContent.GetComponentsInChildren<SlideNumber>();
+        for (int i = 0; i < list.Length; i++) {
+            slideNumberPool.AddObjectToPool(list[i].gameObject);
+        }
+    }
+
+    public void AddNewSlide() {
+        VrData.VideoSlide slide = new VrData.VideoSlide();
+        videoPopupsCache.content.slides.Add(slide);
+        int newIndex = videoPopupsCache.content.slides.Count - 1;
+        SpawnSlideNumber(newIndex);
+        SelectSlide(newIndex);
+    }
+
+    public void DeleteCurrentSlide() {
+        if(videoPopupsCache.content.slides.Count > 1) {
+            videoPopupsCache.content.slides.RemoveAt(currentIndex);
+            SpawnAllSlideNumber();
+            SelectSlide(currentIndex == 0? currentIndex : currentIndex - 1);
+        }
     }
 }

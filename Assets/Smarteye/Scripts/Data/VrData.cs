@@ -103,6 +103,7 @@ public class VrData : ScriptableObject {
         public List<VideoSlide> slides = new List<VideoSlide>();
 
         public void CopyData(VideoContent dataCopy) {
+            slides.Clear();
             title = dataCopy.title;
             if(dataCopy.slides.Count == 0) {
                 VideoSlide slide = new VideoSlide();
@@ -113,6 +114,7 @@ public class VrData : ScriptableObject {
                 VideoSlide slide = new VideoSlide();
                 slide.description = dataCopy.slides[i].description;
                 slide.videoURL = dataCopy.slides[i].videoURL;
+                slide.videoId = "";
                 slides.Add(slide);
             }
         }
@@ -122,6 +124,7 @@ public class VrData : ScriptableObject {
     public class VideoSlide {
         public string description;
         public string videoURL;
+        public string videoId;
     }
 
     [Serializable]
@@ -130,6 +133,7 @@ public class VrData : ScriptableObject {
         public List<ImageSlide> slides = new List<ImageSlide>();
 
         public void CopyData(ImageContent dataCopy) {
+            slides.Clear();
             title = dataCopy.title;
             if (dataCopy.slides.Count == 0) {
                 ImageSlide slide = new ImageSlide();
@@ -149,6 +153,11 @@ public class VrData : ScriptableObject {
     public class ImageSlide {
         public string imgUrl;
         public string caption;
+    }
+
+    [Serializable]
+    public class VideoId {
+        public string url;
     }
 
     public void SetNew(string _unitName) {

@@ -34,6 +34,7 @@ public class MainManager : MonoBehaviour
     }
 
     public void SaveProject() {
+        SessionHandler.Instance.SetImageSlideData();
         SessionHandler.Instance.WriteVrData();
         ToastMessageHandler.Instance.ActiveToastMessageWithTime("Project has been saved", 2f);
     }

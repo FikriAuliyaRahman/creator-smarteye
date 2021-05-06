@@ -12,6 +12,7 @@ public class SessionHandler : MonoBehaviour
     private ProjectData currentProjectData;
     [SerializeField]
     private VrData currentVrData;
+    private List<string> imageSlideUrlList = new List<string>();
 
     public bool RememberMe {
         get { return currentSettingData.rememberMe; }
@@ -103,6 +104,39 @@ public class SessionHandler : MonoBehaviour
         File.WriteAllBytes(path, results);
     }
 
+    public void SetImageSlideData() {
+        imageSlideUrlList.Clear();
+        for (int i = 0; i < currentVrData.roomList.Count; i++) {
+            GetImageSlideRoom(currentVrData.roomList[i]);
+        }
+        //Delete Unused Images
+        string[] imageSlideFilePaths = Directory.GetFiles(StaticUrl.imageSlideFolderPath);
+        for (int i = 0; i < imageSlideFilePaths.Length; i++) {
+            if (!imageSlideUrlList.Contains(imageSlideFilePaths[i])) {
+                File.Delete(imageSlideFilePaths[i]);
+            }
+        }
+    }
+
+    private void GetImageSlideRoom(VrData.RoomComponent room) {
+        for (int i = 0; i < room.imageSlidePopup.Count; i++) {
+            GetImageSlideContent(room.imageSlidePopup[i].content);
+        }
+    }
+
+    private void GetImageSlideContent(VrData.ImageContent content) {
+        for (int i = 0; i < content.slides.Count; i++) {
+            string originUrl = content.slides[i].imgUrl;
+            string fileName = Path.GetFileName(originUrl);
+            string copyUrl = Path.Combine(StaticUrl.imageSlideFolderPath, fileName);
+            content.slides[i].imgUrl = copyUrl;
+            if(originUrl != copyUrl) {
+                File.Copy(originUrl, copyUrl, true);
+            }
+            imageSlideUrlList.Add(content.slides[i].imgUrl);
+        }
+    }
+
     public void CreateNewProjectData(string projectName) {
         currentVrData.SetNew(projectName);
         currentProjectData.SetNew(projectName);
@@ -118,4 +152,21 @@ public class SessionHandler : MonoBehaviour
         currentSettingData.currentUserData = null;
         WriteSettingData();
     }
+
+    //private string GetAvailableImagePath(string url) {
+    //    int imageFileIndex = 1;
+    //    string savePath = url;
+    //    if (!File.Exists(url)) {
+    //        return savePath;
+    //    }
+    //    string ext = Path.GetExtension(url);
+    //    string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(url);
+    //    string folderPath = Path.GetDirectoryName(url);
+    //    savePath = Path.Combine(folderPath, fileNameWithoutExtension + "-" + imageFileIndex.ToString() + ext);
+    //    while (File.Exists(savePath)) {
+    //        imageFileIndex++;
+    //        savePath = Path.Combine(StaticUrl.imageFolderPath, imageFileIndex.ToString() + ext);
+    //    }
+    //    return savePath;
+    //}
 }

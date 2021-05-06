@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Video;
 
 public class ConfigVideo : MonoBehaviour
 {
@@ -9,10 +10,24 @@ public class ConfigVideo : MonoBehaviour
     private Text title;
     [SerializeField]
     private Text caption;
+    [SerializeField]
+    private Text message;
+
+    [SerializeField]
+    private GameObject buttonNext;
+    [SerializeField]
+    private GameObject buttonPrev;
 
     public GameObject canvasVideo;
     [SerializeField]
     private Transform cameraPreview;
+    [SerializeField]
+    private VideoPlayer videoPlayer;
+    [SerializeField]
+    private RawImage rawImage;
+    [SerializeField]
+    private AspectRatioFitter aspectRatio;
+
     private VrData.VideoSlidePopup currentVideoData;
     private int currentIndex = 0;
 
@@ -33,7 +48,9 @@ public class ConfigVideo : MonoBehaviour
 
     public void SelectSlide(int index) {
         currentIndex = index;
+        UpdateButtonNextPrev();
         UpdateCaption(currentVideoData.content.slides[currentIndex].description);
+        UpdateVideoUrl();
     }
 
     public void UpdateTitle(string content) {
@@ -42,5 +59,88 @@ public class ConfigVideo : MonoBehaviour
 
     public void UpdateCaption(string content) {
         caption.text = content;
+    }
+
+    public void UpdateVideoUrl() {
+        StopAllCoroutines();
+        videoPlayer.Stop();
+        string videoUrl = currentVideoData.content.slides[currentIndex].videoURL;
+        string videoId = currentVideoData.content.slides[currentIndex].videoId;
+        message.text = "Loading video...";
+        rawImage.color = Color.clear;
+        if (string.IsNullOrEmpty(videoId)) {
+            VideoAPI.Instance.GetVideoId(currentVideoData.content.slides[currentIndex], GetVideoDone);
+        } else {
+            PlayVideo(videoId);
+        }
+    }
+
+    public void GetVideoDone(VrData.VideoSlide videoSlide, string result, bool isSuccess) {
+        if (currentVideoData.content.slides[currentIndex].videoURL != videoSlide.videoURL)
+            return;
+        if (isSuccess) {
+            VrData.VideoId videoDataId = JsonUtility.FromJson<VrData.VideoId>(result);
+            videoSlide.videoId = videoDataId.url;
+            PlayVideo(videoSlide.videoId);
+        } else {
+            message.text = "Cannot load video";
+        }
+    }
+
+    public void PlayVideo(string id) {
+        videoPlayer.url = id;
+        StartCoroutine(PlayVideoCoroutine());
+    }
+
+    public IEnumerator PlayVideoCoroutine() {
+        ClearOutRenderTexture(videoPlayer.targetTexture);
+        videoPlayer.Prepare();
+        while (!videoPlayer.isPrepared) {
+            yield return new WaitForEndOfFrame();
+        }
+        message.text = "";
+        rawImage.color = Color.white;
+        rawImage.texture = videoPlayer.texture;
+        aspectRatio.aspectRatio = (float)videoPlayer.texture.width / (float)videoPlayer.texture.height;
+        videoPlayer.Play();
+    }
+
+    private void ClearOutRenderTexture(RenderTexture renderTexture) {
+        RenderTexture rt = RenderTexture.active;
+        RenderTexture.active = renderTexture;
+        GL.Clear(true, true, Color.clear);
+        RenderTexture.active = rt;
+    }
+
+    public void UpdateButtonNextPrev() {
+        buttonNext.SetActive(false);
+        buttonPrev.SetActive(false);
+        int slidesCount = currentVideoData.content.slides.Count;
+        if (slidesCount == 1)
+            return;
+        if (currentIndex == 0) {
+            buttonNext.SetActive(true);
+        } else if (currentIndex == slidesCount - 1) {
+            buttonPrev.SetActive(true);
+        } else {
+            buttonNext.SetActive(true);
+            buttonPrev.SetActive(true);
+        }
+    }
+
+    public void OnNextButton() {
+        int slidesCount = currentVideoData.content.slides.Count;
+        int newIndex = currentIndex + 1;
+        if (newIndex >= slidesCount)
+            return;
+        SelectSlide(newIndex);
+
+    }
+
+    public void OnPreviousButton() {
+        int newIndex = currentIndex - 1;
+        if (newIndex < 0)
+            return;
+        SelectSlide(newIndex);
     }
 }
