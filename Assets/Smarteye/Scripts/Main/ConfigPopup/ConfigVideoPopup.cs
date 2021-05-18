@@ -80,7 +80,6 @@ public class ConfigVideoPopup : MonoBehaviour {
 
     public void OnTitleFieldEdit() {
         videoPopupsCache.content.title = input_Title.text;
-        SelectSlide(currentIndex);
         configureVideo.UpdateTitle(input_Title.text);
     }
 
