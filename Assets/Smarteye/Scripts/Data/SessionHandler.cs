@@ -14,6 +14,16 @@ public class SessionHandler : MonoBehaviour
     private VrData currentVrData;
     private List<string> imageSlideUrlList = new List<string>();
 
+    public ProjectData ProjectData {
+        get { return currentProjectData; }
+        set { currentProjectData = value; }
+    }
+
+    public VrData VrData {
+        get { return currentVrData; }
+        set { currentVrData = value; }
+    }
+
     public bool RememberMe {
         get { return currentSettingData.rememberMe; }
         set { currentSettingData.rememberMe = value; }
@@ -37,6 +47,26 @@ public class SessionHandler : MonoBehaviour
     public string ProjectDataName {
         get { return currentProjectData.projectTitle; }
         set { currentProjectData.projectTitle = value; }
+    }
+
+    public string ProjectDescription {
+        get { return currentProjectData.description; }
+        set { currentProjectData.description = value; }
+    }
+
+    public string ProjectCategory {
+        get { return currentProjectData.category; }
+        set { currentProjectData.category = value; }
+    }
+
+    public string ProjectThumbnail {
+        get { return currentProjectData.thumbnail; }
+        set { currentProjectData.thumbnail = value; }
+    }
+
+    public string ProjectPrivacy {
+        get { return currentProjectData.privacy; }
+        set { currentProjectData.privacy = value; }
     }
 
     public List<VrData.RoomComponent> VrDataRoomList {
@@ -82,6 +112,8 @@ public class SessionHandler : MonoBehaviour
     }
 
     public void WriteProjectData() {
+        if (string.IsNullOrEmpty(StaticUrl.projectDataPath))
+            return;
         string path = StaticUrl.projectDataPath;
         string sData = JsonUtility.ToJson(currentProjectData, true);
         byte[] results = Encoding.ASCII.GetBytes(sData);
@@ -147,6 +179,27 @@ public class SessionHandler : MonoBehaviour
     public void ClearProjectData() {
         currentProjectData.SetNew("");
     }
+
+    public void EditProjectDataName(string name) {
+        currentProjectData.projectTitle = name;
+    }
+
+    public void EditProjectDescription(string name) {
+        currentProjectData.description = name;
+    }
+
+    public void EditProjectCategory(string name) {
+        currentProjectData.category = name;
+    }
+
+    public void EditProjectThumbnail(string name) {
+        currentProjectData.thumbnail = name;
+    }
+
+    public void EditProjectPrivacy(string name) {
+        currentProjectData.privacy = name;
+    }
+
 
     public void Logout() {
         currentSettingData.currentUserData = null;

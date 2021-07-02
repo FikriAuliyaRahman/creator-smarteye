@@ -45,7 +45,7 @@ public class VrData : ScriptableObject {
     [Serializable]
     public class RoomButton {
         public int roomTargetIndex;
-        public string icon;
+        public string icon = "icon-1.png";
         public float size;
         public bool hovered;
         public Vector3 buttonRotation;

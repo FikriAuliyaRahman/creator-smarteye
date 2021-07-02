@@ -19,6 +19,7 @@ public class StartManager : MonoBehaviour
         StartCoroutine(ServerUrlHandler.Instance.SetServerUrl());
         SessionHandler.Instance.ReadSettingData();
         if (string.IsNullOrEmpty(SessionHandler.Instance.CurrentUserData.token)) {
+
             OpenLogin();
         } else {
             LoadMainScene();

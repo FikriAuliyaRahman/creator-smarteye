@@ -40,6 +40,7 @@ public class MainManager : MonoBehaviour
     }
 
     public void PreviewProject() {
+        if (string.IsNullOrEmpty(SessionHandler.Instance.ProjectDataName)) return;
         PreviewHandler.Instance.InitHandler();
         BackHandler.Instance.AssignBackEvent(MainHandler.Instance.SetHandler);
     }

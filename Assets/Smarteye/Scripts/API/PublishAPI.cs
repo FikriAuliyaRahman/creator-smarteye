@@ -1,0 +1,176 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class PublishAPI : MonoBehaviour
+{
+    private event Action UploadDone;
+    private UploadDataReturn uploadDataReturn;
+    private ProjectData projectData;
+    private VrData vrData;
+    private string uploadUrl;
+    private bool hasId;
+    private long responseCode;
+
+
+    [Serializable]
+    public class UploadDataReturn {
+        public bool success;
+        public string message;
+        public DocsClass content;
+    }
+
+    public void ConfirmPublish(Action _UploadDone) {
+        UploadDone = _UploadDone;
+        projectData = SessionHandler.Instance.ProjectData;
+        vrData = SessionHandler.Instance.VrData;
+        if (string.IsNullOrEmpty(projectData.projectId)) {
+            uploadUrl = StaticUrl.serverUrl + "/api/v1/vrcontents";
+            hasId = false;
+            ConfirmationHandler.Instance.ActivePanel("Publish new project?\nAll progress will be saved", Publish);
+        } else {
+            uploadUrl = StaticUrl.serverUrl + "/api/v1/vrcontents/" + projectData.projectId;
+            hasId = true;
+            ConfirmationHandler.Instance.ActivePanel("Update published project?\nAll progress will be saved", Publish);
+        }
+    }
+
+    private void Publish() {
+        StartCoroutine(PublishCo());
+    }
+
+    private IEnumerator PublishCo() {
+        if (string.IsNullOrEmpty(SessionHandler.Instance.CurrentUserData.token)) {
+            MessageHandler.Instance.ActivePanel("Token empty");
+            yield break;
+        }
+        bool success = false;
+        responseCode = 0;
+        SessionHandler.Instance.WriteProjectData();
+        SessionHandler.Instance.WriteVrData();
+        List<string> imagesPath = new List<string>();
+        if (!string.IsNullOrEmpty(vrData.mapTexture)) {
+            imagesPath.Add(vrData.mapTexture);
+        }
+        for (int i = 0; i < vrData.roomList.Count; i++) {
+            imagesPath.Add(vrData.roomList[i].roomTexture);
+        }
+        List<string> audiosPath = new List<string>();
+        if (!string.IsNullOrEmpty(vrData.bgm) &&
+            !audiosPath.Any(item => item == vrData.bgm)) {
+            audiosPath.Add(vrData.bgm);
+        }
+        for (int i = 0; i < vrData.roomList.Count; i++) {
+            List<VrData.RoomAudio> roomAudioList = vrData.roomList[i].roomAudio;
+            for (int j = 0; j < roomAudioList.Count; j++) {
+                if (!string.IsNullOrEmpty(roomAudioList[j].url) &&
+                !audiosPath.Any(item => item == roomAudioList[j].url)) {
+                    audiosPath.Add(roomAudioList[j].url);
+                }
+            }
+            
+            for (int k = 0; k < vrData.roomList[i].roomInfo.Count; k++) {
+                if (!string.IsNullOrEmpty(vrData.roomList[i].roomInfo[k].audio) &&
+                    !audiosPath.Any(item => item == vrData.roomList[i].roomInfo[k].audio)) {
+                    audiosPath.Add(vrData.roomList[i].roomInfo[k].audio);
+                }
+            }
+        }
+
+        WWWForm form = new WWWForm();
+        form.AddField("title", projectData.projectTitle);
+        form.AddField("category[0]", projectData.category);
+        form.AddField("description", projectData.description);
+        form.AddField("passcode", "TEST");
+
+        //Images
+        UnityWebRequest[] imageFiles = new UnityWebRequest[imagesPath.Count];
+        for (int i = 0; i < imageFiles.Length; i++) {
+            imageFiles[i] = UnityWebRequest.Get(StaticUrl.imageFolderPath + "/" + imagesPath[i]);
+            AsyncOperation request = imageFiles[i].SendWebRequest();
+            while (!request.isDone) {
+                yield return null;
+            }
+            form.AddBinaryData("images", imageFiles[i].downloadHandler.data, imagesPath[i]);
+            print(StaticUrl.imageFolderPath + "/" + imagesPath[i]);
+        }
+
+        //VR Data Json
+        byte[] vrDataJson = File.ReadAllBytes(StaticUrl.vrDataPath);
+        form.AddBinaryData("vr_data", vrDataJson);
+
+        //Audios
+        UnityWebRequest[] audioFiles = new UnityWebRequest[audiosPath.Count];
+        for (int i = 0; i < audioFiles.Length; i++) {
+            audioFiles[i] = UnityWebRequest.Get(StaticUrl.audioFolderPath + "/" + audiosPath[i]);
+            AsyncOperation request = audioFiles[i].SendWebRequest();
+            while (!request.isDone) {
+                yield return null;
+            }
+            form.AddBinaryData("audios", audioFiles[i].downloadHandler.data, audiosPath[i]);
+        }
+
+        //Thumbnail
+        byte[] thumbnail = File.ReadAllBytes(StaticUrl.projectPath + "/" + projectData.thumbnail);
+        form.AddBinaryData("thumbnail", thumbnail);
+
+        form.AddField("priority", "");
+        form.AddField("access_level", projectData.privacy);
+        if (hasId) {
+            using (UnityWebRequest webRequest = UnityWebRequest.Post(uploadUrl, form)) {
+                webRequest.SetRequestHeader("Authorization", "Bearer " + SessionHandler.Instance.CurrentUserData.token);
+                webRequest.method = "PUT";
+                AsyncOperation request = webRequest.SendWebRequest();
+                while (!request.isDone) {
+                    yield return null;
+                    print("progress, " + request.progress);
+                    //progressText.text = Mathf.CeilToInt(request.progress * 100).ToString() + "%";
+                }
+                if (webRequest.isNetworkError || webRequest.isHttpError) {
+                    if (webRequest.responseCode == 404) {
+                        responseCode = webRequest.responseCode;
+                    }
+                    Debug.Log(uploadUrl);
+                    Debug.Log(webRequest.downloadHandler.text);
+                    Debug.Log(webRequest.error);
+                } else {
+                    success = true;
+                }
+            }
+        } else {
+            using (UnityWebRequest webRequest = UnityWebRequest.Post(uploadUrl, form)) {
+                webRequest.SetRequestHeader("Authorization", "Bearer " + SessionHandler.Instance.CurrentUserData.token);
+                AsyncOperation request = webRequest.SendWebRequest();
+                while (!request.isDone) {
+                    yield return null;
+                    print("progress, " + request.progress);
+                    StaticData.uploadProgress = request.progress;
+                }
+                if (webRequest.isNetworkError || webRequest.isHttpError) {
+                    Debug.Log(webRequest.error);
+                } else {
+                    success = true;
+                    uploadDataReturn = JsonUtility.FromJson<UploadDataReturn>(webRequest.downloadHandler.text);
+                    projectData.projectId = uploadDataReturn.content._id;
+                    SessionHandler.Instance.WriteProjectData();
+                    print(webRequest.downloadHandler.text);
+                }
+            }
+        }
+        if (success) {
+            MessageHandler.Instance.ActivePanel("Upload success", BackHandler.Instance.Back);
+        } else {
+            if (responseCode == 404) {
+                MessageHandler.Instance.ActivePanel("Upload failed.\n" +
+                    "Database not found");
+            } else {
+                MessageHandler.Instance.ActivePanel("Upload failed");
+            }
+        }
+        UploadDone?.Invoke();
+    }
+}

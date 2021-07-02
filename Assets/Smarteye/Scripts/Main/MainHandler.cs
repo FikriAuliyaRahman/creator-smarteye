@@ -69,9 +69,13 @@ public class MainHandler : PanelObject {
     public void OpenContentEdit() {
         content_Start.SetActive(false);
         content_Edit.SetActive(true);
-        SetEditModeHeader(SessionHandler.Instance.ProjectDataName);
+        SetHeaderTitleWithProjectName();
         OpenSceneComponent();
         ProjectHandler.Instance.InitHandler();
+    }
+
+    public void SetHeaderTitleWithProjectName() {
+        SetEditModeHeader(SessionHandler.Instance.ProjectDataName);
     }
 
     private void SetEditModeHeader(string title) {

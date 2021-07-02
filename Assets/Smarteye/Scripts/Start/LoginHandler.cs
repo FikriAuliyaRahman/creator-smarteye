@@ -56,6 +56,7 @@ public class LoginHandler : PanelObject
             SessionHandler.Instance.RememberMe = toggleRemember.isOn;
             SessionHandler.Instance.UserLastLogin = inputUsername.text;
             SessionHandler.Instance.WriteSettingData();
+            print(SessionHandler.Instance.CurrentUserData.token);
             StartManager.Instance.LoadMainScene();
         } else {
             if (string.IsNullOrEmpty(rawData)) {
