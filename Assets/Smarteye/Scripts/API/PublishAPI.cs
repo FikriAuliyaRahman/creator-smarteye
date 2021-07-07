@@ -128,7 +128,7 @@ public class PublishAPI : MonoBehaviour
                 while (!request.isDone) {
                     yield return null;
                     print("progress, " + request.progress);
-                    //progressText.text = Mathf.CeilToInt(request.progress * 100).ToString() + "%";
+                    StaticData.uploadProgress = request.progress;
                 }
                 if (webRequest.isNetworkError || webRequest.isHttpError) {
                     if (webRequest.responseCode == 404) {

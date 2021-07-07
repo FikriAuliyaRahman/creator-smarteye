@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Video;
@@ -65,14 +66,17 @@ public class ConfigVideo : MonoBehaviour
         StopAllCoroutines();
         videoPlayer.Stop();
         string videoUrl = currentVideoData.content.slides[currentIndex].videoURL;
-        string videoId = currentVideoData.content.slides[currentIndex].videoId;
         message.text = "Loading video...";
         rawImage.color = Color.clear;
-        if (string.IsNullOrEmpty(videoId)) {
-            VideoAPI.Instance.GetVideoId(currentVideoData.content.slides[currentIndex], GetVideoDone);
-        } else {
-            PlayVideo(videoId);
+        //if (string.IsNullOrEmpty(videoId)) {
+        //    VideoAPI.Instance.GetVideoId(currentVideoData.content.slides[currentIndex], GetVideoDone);
+        //} else {
+        //    PlayVideo(videoId);
+        //}
+        if (string.IsNullOrEmpty(videoUrl)) {
+            return;
         }
+        VideoAPI.Instance.GetVideoId(currentVideoData.content.slides[currentIndex], GetVideoDone);
     }
 
     public void GetVideoDone(VrData.VideoSlide videoSlide, string result, bool isSuccess) {
@@ -80,8 +84,8 @@ public class ConfigVideo : MonoBehaviour
             return;
         if (isSuccess) {
             VrData.VideoId videoDataId = JsonUtility.FromJson<VrData.VideoId>(result);
-            videoSlide.videoId = videoDataId.url;
-            PlayVideo(videoSlide.videoId);
+            //videoSlide.videoId = videoDataId.url;
+            PlayVideo(videoDataId.url);
         } else {
             message.text = "Cannot load video";
         }

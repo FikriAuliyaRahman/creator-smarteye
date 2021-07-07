@@ -47,12 +47,13 @@ public class VrData : ScriptableObject {
         public int roomTargetIndex;
         public string icon = "icon-1.png";
         public float size;
-        public bool hovered;
+        public bool hovered = true;
         public Vector3 buttonRotation;
     }
 
     [Serializable]
     public class RoomInfo {
+        public string icon = "icon-2.png";
         public string title;
         public string audio;
         [TextArea]
@@ -62,7 +63,7 @@ public class VrData : ScriptableObject {
 
     [Serializable]
     public class VideoSlidePopup {
-        public string icon;
+        public string icon = "icon-4.png";
         public float size;
         public Vector3 iconRotation;
         public VideoContent content = new VideoContent();
@@ -77,7 +78,7 @@ public class VrData : ScriptableObject {
 
     [Serializable]
     public class ImageSlidePopup {
-        public string icon;
+        public string icon = "icon-3.png";
         public float size;
         public Vector3 iconRotation;
         public ImageContent content = new ImageContent();
@@ -114,7 +115,7 @@ public class VrData : ScriptableObject {
                 VideoSlide slide = new VideoSlide();
                 slide.description = dataCopy.slides[i].description;
                 slide.videoURL = dataCopy.slides[i].videoURL;
-                slide.videoId = "";
+                slide.videoId = dataCopy.slides[i].videoId;
                 slides.Add(slide);
             }
         }

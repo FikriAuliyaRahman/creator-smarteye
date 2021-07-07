@@ -144,8 +144,11 @@ public class SessionHandler : MonoBehaviour
         //Delete Unused Images
         string[] imageSlideFilePaths = Directory.GetFiles(StaticUrl.imageSlideFolderPath);
         for (int i = 0; i < imageSlideFilePaths.Length; i++) {
-            if (!imageSlideUrlList.Contains(imageSlideFilePaths[i])) {
-                File.Delete(imageSlideFilePaths[i]);
+            string fileName = Path.GetFileName(imageSlideFilePaths[i]);
+            string filePath = Path.Combine(StaticUrl.imageSlideFolderPath, fileName);
+            string templatePath = Path.Combine(StaticUrl.imageSlideFolder, fileName);
+            if (!imageSlideUrlList.Contains(templatePath)) {
+                File.Delete(filePath);
             }
         }
     }
@@ -160,9 +163,10 @@ public class SessionHandler : MonoBehaviour
         for (int i = 0; i < content.slides.Count; i++) {
             string originUrl = content.slides[i].imgUrl;
             string fileName = Path.GetFileName(originUrl);
+            string templatePath = Path.Combine(StaticUrl.imageSlideFolder, fileName);
             string copyUrl = Path.Combine(StaticUrl.imageSlideFolderPath, fileName);
-            content.slides[i].imgUrl = copyUrl;
-            if(originUrl != copyUrl) {
+            content.slides[i].imgUrl = templatePath;
+            if (originUrl != templatePath) {
                 File.Copy(originUrl, copyUrl, true);
             }
             imageSlideUrlList.Add(content.slides[i].imgUrl);

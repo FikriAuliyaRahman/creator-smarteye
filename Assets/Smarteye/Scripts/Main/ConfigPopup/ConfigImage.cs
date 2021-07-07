@@ -65,13 +65,18 @@ public class ConfigImage : MonoBehaviour
     }
 
     private IEnumerator SetTextureByPath(string path) {
+        string fileName = Path.GetFileName(path);
+        string filePath = path;
         if (!File.Exists(path)) {
-            Debug.LogWarning("File path didn't exist : " + path);
-            yield break;
+            filePath = Path.Combine(StaticUrl.imageSlideFolderPath, fileName);
+            if (!File.Exists(filePath)) {
+                Debug.LogWarning("File path didn't exist : " + path);
+                yield break;
+            }
         }
         Texture2D tex = new Texture2D(4, 4, TextureFormat.ARGB32, false);
         byte[] fileData;
-        fileData = File.ReadAllBytes(path);
+        fileData = File.ReadAllBytes(filePath);
         tex.LoadImage(fileData);
         yield return tex;
         image.color = Color.white;

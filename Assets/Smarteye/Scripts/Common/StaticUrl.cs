@@ -33,6 +33,10 @@ public static class StaticUrl {
         Directory.CreateDirectory(audioFolderPath);
     }
 
+    //public static string ImageSlideFolderTemplatePath() {
+    //    return "/" + imageFolder + "/" + imageSlideFolder;
+    //}
+
     public static string GetSettingDataPath() {
         string path = System.IO.Path.Combine(localUrl, settingData);
         return path;

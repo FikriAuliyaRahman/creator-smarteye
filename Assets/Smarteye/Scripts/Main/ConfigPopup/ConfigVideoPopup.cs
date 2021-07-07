@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -90,6 +91,12 @@ public class ConfigVideoPopup : MonoBehaviour {
 
     public void OnVideoUrlFieldEdit() {
         videoPopupsCache.content.slides[currentIndex].videoURL = input_VideoUrl.text;
+        string videoUrl = videoPopupsCache.content.slides[currentIndex].videoURL;
+        string watchParam = "watch?v=";
+        int startIndex = videoUrl.IndexOf(watchParam) + watchParam.Length;
+        string videoId = videoUrl.Substring(startIndex);
+        videoPopupsCache.content.slides[currentIndex].videoId = videoId;
+        print(videoId);
         configureVideo.UpdateVideoUrl();
     }
 

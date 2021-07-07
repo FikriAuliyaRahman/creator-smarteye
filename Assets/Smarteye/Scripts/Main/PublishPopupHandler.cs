@@ -94,7 +94,7 @@ public class PublishPopupHandler : MonoBehaviour
     public void CopyThumbnail(string url) {
         string ext = Path.GetExtension(url);
         string fileName = "thumbnail" + ext;
-        File.Copy(url, StaticUrl.projectPath + "/" + SessionHandler.Instance.ProjectThumbnail, true);
+        File.Copy(url, StaticUrl.projectPath + "/" + fileName, true);
         GetThumbnailToUpload(url);
     }
 
