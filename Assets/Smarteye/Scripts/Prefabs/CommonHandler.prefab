@@ -204,6 +204,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 746e9c69083e4c344966fdf5b856743c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  OnReadProjectData: {fileID: 11400000, guid: af27592e4b2120f48a32ee7907ce0d19, type: 2}
+  OnWriteProjectData: {fileID: 11400000, guid: d6c218b4a30cb1444bbce0d21a7df029, type: 2}
   currentSettingData: {fileID: 11400000, guid: 67857495849cc7840a4b9ef0a27ae1ec, type: 2}
   currentProjectData: {fileID: 11400000, guid: a23566ab8d332ab4fb7c4819f328f597, type: 2}
   currentVrData: {fileID: 11400000, guid: e818eaab56831a24f8cfc50d1a282e8f, type: 2}

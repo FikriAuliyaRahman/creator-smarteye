@@ -7,6 +7,10 @@ using UnityEngine;
 public class SessionHandler : MonoBehaviour
 {
     [SerializeField]
+    private GameEvent OnReadProjectData;
+    [SerializeField]
+    private GameEvent OnWriteProjectData;
+    [SerializeField]
     private SettingData currentSettingData;
     [SerializeField]
     private ProjectData currentProjectData;
@@ -69,6 +73,11 @@ public class SessionHandler : MonoBehaviour
         set { currentProjectData.privacy = value; }
     }
 
+    public string ProjectId {
+        get { return currentProjectData.projectId; }
+        set { currentProjectData.projectId = value; }
+    }
+
     public List<VrData.RoomComponent> VrDataRoomList {
         get { return currentVrData.roomList; }
         set { currentVrData.roomList = value; }
@@ -109,6 +118,7 @@ public class SessionHandler : MonoBehaviour
         string sData = reader.ReadToEnd();
         JsonUtility.FromJsonOverwrite(sData, currentProjectData);
         reader.Close();
+        OnReadProjectData.Raise();
     }
 
     public void WriteProjectData() {
@@ -118,6 +128,7 @@ public class SessionHandler : MonoBehaviour
         string sData = JsonUtility.ToJson(currentProjectData, true);
         byte[] results = Encoding.ASCII.GetBytes(sData);
         File.WriteAllBytes(path, results);
+        OnWriteProjectData.Raise();
     }
 
     public void ReadVrData() {
@@ -146,7 +157,7 @@ public class SessionHandler : MonoBehaviour
         for (int i = 0; i < imageSlideFilePaths.Length; i++) {
             string fileName = Path.GetFileName(imageSlideFilePaths[i]);
             string filePath = Path.Combine(StaticUrl.imageSlideFolderPath, fileName);
-            string templatePath = Path.Combine(StaticUrl.imageSlideFolder, fileName);
+            string templatePath = "/" + StaticUrl.imageSlideFolder + "/" + fileName;
             if (!imageSlideUrlList.Contains(templatePath)) {
                 File.Delete(filePath);
             }
@@ -163,7 +174,7 @@ public class SessionHandler : MonoBehaviour
         for (int i = 0; i < content.slides.Count; i++) {
             string originUrl = content.slides[i].imgUrl;
             string fileName = Path.GetFileName(originUrl);
-            string templatePath = Path.Combine(StaticUrl.imageSlideFolder, fileName);
+            string templatePath =  "/" + StaticUrl.imageSlideFolder + "/" + fileName;
             string copyUrl = Path.Combine(StaticUrl.imageSlideFolderPath, fileName);
             content.slides[i].imgUrl = templatePath;
             if (originUrl != templatePath) {

@@ -57,7 +57,16 @@ public class PublishAPI : MonoBehaviour
             imagesPath.Add(vrData.mapTexture);
         }
         for (int i = 0; i < vrData.roomList.Count; i++) {
-            imagesPath.Add(vrData.roomList[i].roomTexture);
+            string imageUrl = "/" + vrData.roomList[i].roomTexture;
+            imagesPath.Add(imageUrl);
+            List<VrData.ImageSlidePopup> imageSlidePopupList = vrData.roomList[i].imageSlidePopup;
+            for (int j = 0; j < imageSlidePopupList.Count; j++) {
+                List<VrData.ImageSlide> imageSlideContentList = imageSlidePopupList[j].content.slides;
+                for (int k = 0; k < imageSlideContentList.Count; k++) {
+                    string imageSlideUrl = imageSlideContentList[k].imgUrl;
+                    imagesPath.Add(imageSlideUrl);
+                }
+            }
         }
         List<string> audiosPath = new List<string>();
         if (!string.IsNullOrEmpty(vrData.bgm) &&
@@ -90,13 +99,13 @@ public class PublishAPI : MonoBehaviour
         //Images
         UnityWebRequest[] imageFiles = new UnityWebRequest[imagesPath.Count];
         for (int i = 0; i < imageFiles.Length; i++) {
-            imageFiles[i] = UnityWebRequest.Get(StaticUrl.imageFolderPath + "/" + imagesPath[i]);
+            imageFiles[i] = UnityWebRequest.Get(StaticUrl.imageFolderPath + imagesPath[i]);
             AsyncOperation request = imageFiles[i].SendWebRequest();
             while (!request.isDone) {
                 yield return null;
             }
             form.AddBinaryData("images", imageFiles[i].downloadHandler.data, imagesPath[i]);
-            print(StaticUrl.imageFolderPath + "/" + imagesPath[i]);
+            print(StaticUrl.imageFolderPath + imagesPath[i]);
         }
 
         //VR Data Json
