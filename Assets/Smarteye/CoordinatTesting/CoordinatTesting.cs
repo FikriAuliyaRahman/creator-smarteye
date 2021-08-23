@@ -33,7 +33,6 @@ public class CoordinatTesting : MonoBehaviour
         //float latitude = (x / 90) * Mathf.PI;
         float test = Mathf.Log((1 + Mathf.Sin(x)) / (1 - Mathf.Sin(x))) / (4 * Mathf.PI);
         //print("result = " + test + ", x = " + x + ", xRadian = " + xRadian);
-        print(constX);
         redSphere.transform.position = 
             new Vector3(redSphere.transform.position.x, 
             constX * - constCylinderHeight, 

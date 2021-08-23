@@ -46,6 +46,8 @@ public class LoginHandler : PanelObject
         form.AddField("username", inputUsername.text);
         form.AddField("password", inputPassword.text);
         form.AddField("device", "android");
+        print(inputUsername.text);
+        print(inputPassword.text);
         loginAPI.Login(form, LoginReturnAPI);
     }
 

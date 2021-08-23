@@ -16,6 +16,7 @@ public class LoginAPI : MonoBehaviour
         bool isSuccess = false;
         string url = StaticUrl.serverUrl + "/api/v1/auth/login";
         using (UnityWebRequest webRequest = UnityWebRequest.Post(url, form)) {
+            print(url);
             yield return webRequest.SendWebRequest();
             string result = webRequest.downloadHandler.text;
             if (webRequest.isNetworkError || webRequest.isHttpError) {

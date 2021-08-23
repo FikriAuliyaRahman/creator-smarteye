@@ -6,6 +6,10 @@ using UnityEngine.UI;
 
 public class MainHandler : PanelObject {
     [SerializeField]
+    private GameEvent OnWelcomePanel;
+    [SerializeField]
+    private GameEvent OnEditPanel;
+    [SerializeField]
     private GameObject content_Start;
     [SerializeField]
     private GameObject content_Edit;
@@ -16,7 +20,10 @@ public class MainHandler : PanelObject {
     [SerializeField]
     private ComponentTab hotspotComponentTab;
     private ComponentTab currentComponentTab;
-    public event Action OnActiveMain;
+    [SerializeField]
+    private GameEvent OnActiveMain;
+    [SerializeField]
+    private GameEvent OnActiveEdit;
 
     public static MainHandler Instance { get; private set; }
 
@@ -26,19 +33,23 @@ public class MainHandler : PanelObject {
         } else {
             Destroy(this);
         }
+    }
+
+    public void DeselectAllTab() {
         sceneComponentTab.OnDeselect();
         hotspotComponentTab.OnDeselect();
     }
 
     public void InitHandler() {
         SetOverlayToPanelHandler();
-        OnActiveMain();
+        OnActiveMain.Raise();
         OpenContentStart();
     }
 
     public void SetHandler() {
         SetOverlayToPanelHandler();
-        OnActiveMain();
+        OnActiveEdit.Raise();
+        BackHandler.Instance.AssignBackEvent(null);
     }
 
     public void OpenSceneComponent() {
@@ -64,6 +75,7 @@ public class MainHandler : PanelObject {
         content_Edit.SetActive(false);
         SetEditModeHeader("Welcome");
         ProjectHandler.Instance.InitHandler();
+        OnWelcomePanel.Raise();
     }
 
     public void OpenContentEdit() {
@@ -72,6 +84,7 @@ public class MainHandler : PanelObject {
         SetHeaderTitleWithProjectName();
         OpenSceneComponent();
         ProjectHandler.Instance.InitHandler();
+        OnEditPanel.Raise();
     }
 
     public void SetHeaderTitleWithProjectName() {

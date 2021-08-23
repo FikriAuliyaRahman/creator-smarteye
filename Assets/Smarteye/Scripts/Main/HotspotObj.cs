@@ -17,6 +17,12 @@ public class HotspotObj : MonoBehaviour
 {
     [SerializeField]
     private HotspotType type;
+    [SerializeField]
+    private Transform buttonInfo;
+    [SerializeField]
+    private GameEvent OnButtonInfoEnter;
+    [SerializeField]
+    private GameEvent OnButtonInfoExit;
 
     [Header("Header")]
     [SerializeField]
@@ -177,7 +183,7 @@ public class HotspotObj : MonoBehaviour
         buttonConfigurePopup.SetActive(true);
     }
 
-    private void SetFieldRotation(Vector3 rotation) {
+    public void SetFieldRotation(Vector3 rotation) {
         hotspotRotation = rotation;
         inputRotationX.text = hotspotRotation.x.ToString();
         inputRotationY.text = hotspotRotation.y.ToString();
@@ -266,6 +272,7 @@ public class HotspotObj : MonoBehaviour
             default:
             break;
         }
+        hotspotButton.UpdateSprite();
     }
 
     private void ClearComponentData(VrData.RoomComponent selectedRoom) {
@@ -369,5 +376,19 @@ public class HotspotObj : MonoBehaviour
             default:
             break;
         }
+    }
+
+    public void ActiveInfo(bool isActive) {
+        if (isActive) {
+            StaticData.helpIndexCode = 0;
+            StaticData.currentButtonTransform = buttonInfo.transform;
+            OnButtonInfoEnter.Raise();
+        } else {
+            OnButtonInfoExit.Raise();
+        }
+    }
+
+    public HotspotType GetHotspotType() {
+        return type;
     }
 }

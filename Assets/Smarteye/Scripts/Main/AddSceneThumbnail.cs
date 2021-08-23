@@ -20,15 +20,24 @@ public class AddSceneThumbnail : MonoBehaviour
 
     public void RefreshStatus() {
         bool isEnable = !string.IsNullOrEmpty(SessionHandler.Instance.ProjectDataName);
-        button.enabled = isEnable;
         if (isEnable) {
-            stroke.color = enableColor;
-            button_Image.color = enableColor;
-            picture.color = enableColor;
+            EnableButton();
         } else {
-            stroke.color = disableColor;
-            button_Image.color = disableColor;
-            picture.color = disableColor;
+            DisableButton();
         }
+    }
+
+    public void EnableButton() {
+        button.enabled = true;
+        stroke.color = enableColor;
+        button_Image.color = enableColor;
+        picture.color = enableColor;
+    }
+
+    public void DisableButton() {
+        button.enabled = false;
+        stroke.color = disableColor;
+        button_Image.color = disableColor;
+        picture.color = disableColor;
     }
 }

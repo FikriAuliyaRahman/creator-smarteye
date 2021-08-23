@@ -47,9 +47,24 @@ public class SphereEditModeHandler : MonoBehaviour
             string videoUrl = Path.Combine(StaticUrl.imageFolderPath, currentRoomComponent.roomTexture);
             VrVideoHandler.Instance.PlayVid(videoUrl);
         } else {
-            sphereRend.material.mainTexture = VrDataHandler.Instance.GetTextureByFileName
-                        (currentRoomComponent.roomTexture);
+            //sphereRend.material.mainTexture = VrDataHandler.Instance.GetTextureByFileName(currentRoomComponent.roomTexture);
+            StartCoroutine(Load360Texture());
         }
+    }
+
+    private IEnumerator Load360Texture() {
+        ProcessNotifHandler.Instance.ActivePanel("Load scene " + currentRoomComponent.roomName);
+        yield return new WaitForEndOfFrame();
+        string path = Path.Combine(StaticUrl.imageFolderPath, currentRoomComponent.roomTexture);
+        Texture2D tex = new Texture2D(4, 4, TextureFormat.ARGB32, false);
+        byte[] fileData;
+        fileData = File.ReadAllBytes(path);
+        tex.LoadImage(fileData);
+        yield return tex;
+        sphereRend.material.mainTexture = null;
+        Resources.UnloadUnusedAssets();
+        sphereRend.material.mainTexture = tex;
+        ProcessNotifHandler.Instance.Done();
     }
 
     public void SetDefault() {

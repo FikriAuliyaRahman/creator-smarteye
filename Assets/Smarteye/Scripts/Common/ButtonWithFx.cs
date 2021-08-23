@@ -9,10 +9,14 @@ public class ButtonWithFx : Button
     private Texture2D cursor;
 
     public override void OnPointerDown(PointerEventData eventData) {
+        if (!interactable)
+            return;
         AudioHandler.Instance.PlayButtonDown();
     }
 
     public override void OnPointerUp(PointerEventData eventData) {
+        if (!interactable)
+            return;
         AudioHandler.Instance.PlayButtonUp();
     }
 

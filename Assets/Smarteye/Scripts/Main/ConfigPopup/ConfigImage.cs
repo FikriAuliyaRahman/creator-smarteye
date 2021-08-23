@@ -14,6 +14,8 @@ public class ConfigImage : MonoBehaviour
     private RawImage image;
     [SerializeField]
     private AspectRatioFitter aspectRatio;
+    [SerializeField]
+    private TextVerticalFitter textVerticalFitter;
 
     [SerializeField]
     private GameObject buttonNext;
@@ -44,8 +46,14 @@ public class ConfigImage : MonoBehaviour
     public void SelectSlide(int index) {
         currentIndex = index;
         UpdateButtonNextPrev();
+        if (currentImageData.content.slides.Count == 0) {
+            UpdateCaption("");
+            image.color = Color.clear;
+            return;
+        }
         UpdateCaption(currentImageData.content.slides[currentIndex].caption);
         UpdateImageUrl();
+        textVerticalFitter.SetText(currentImageData.content.slides[currentIndex].caption);
     }
 
     public void UpdateTitle(string content) {
@@ -69,6 +77,7 @@ public class ConfigImage : MonoBehaviour
         string filePath = path;
         if (!File.Exists(path)) {
             filePath = Path.Combine(StaticUrl.imageSlideFolderPath, fileName);
+            //filePath = Path.Combine(StaticUrl.imageFolderPath, fileName);
             if (!File.Exists(filePath)) {
                 Debug.LogWarning("File path didn't exist : " + path);
                 yield break;

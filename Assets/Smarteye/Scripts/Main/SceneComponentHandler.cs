@@ -34,6 +34,12 @@ public class SceneComponentHandler : MonoBehaviour
     private RectTransform bodyContent;
     [SerializeField]
     private RectTransform inputAudioContent;
+    [SerializeField]
+    private Transform buttonInfo;
+    [SerializeField]
+    private GameEvent OnButtonInfoEnter;
+    [SerializeField]
+    private GameEvent OnButtonInfoExit;
 
     private List<AudioSource> audioSourceList = new List<AudioSource>();
     private VrData.RoomComponent selectedRoom;
@@ -50,35 +56,24 @@ public class SceneComponentHandler : MonoBehaviour
         }
     }
 
-    private void OnEnable() {
-        StartCoroutine(OnEnableCo());
+    public void ResetAllData() {
+        audioSourceList.Clear();
+        currentSceneThumbnail = null;
+        selectedRoom = null;
     }
 
-    private IEnumerator OnEnableCo() {
-        yield return new WaitForEndOfFrame();
-        SceneListHandler.Instance.OnSelectThumbnail += OnSelectThumbnail;
-        PreviewHandler.Instance.OnActivePreview += OnPreview;
-        MainHandler.Instance.OnActiveMain += OnMain;
-    }
-
-    private void OnDisable() {
-        SceneListHandler.Instance.OnSelectThumbnail -= OnSelectThumbnail;
-        PreviewHandler.Instance.OnActivePreview -= OnPreview;
-        MainHandler.Instance.OnActiveMain -= OnMain;
-    }
-
-    private void OnPreview() {
+    public void OnPreview() {
         isPreview = true;
         PlayAudioPreview();
     }
 
-    private void OnMain() {
+    public void OnMain() {
         isPreview = false;
         StopAudioPreview();
     }
 
-    public void OnSelectThumbnail(SceneThumbnail sceneThumbnail) {
-        currentSceneThumbnail = sceneThumbnail;
+    public void OnSelectThumbnail() {
+        currentSceneThumbnail = StaticData.currentSceneThumbnail;
         selectedRoom = currentSceneThumbnail.GetVrRoom();
         if (!isPreview) {
             playerTransform.rotation = Quaternion.identity;
@@ -111,7 +106,9 @@ public class SceneComponentHandler : MonoBehaviour
 
     private void SetInput() {
         string imageUrl = Path.Combine(StaticUrl.imageFolderPath, selectedRoom.roomTexture);
-        imageUrl = "..." + imageUrl.Substring(imageUrl.Length - 25);
+        if (imageUrl.Length > 30) {
+            imageUrl = "..." + imageUrl.Substring(imageUrl.Length - 25);
+        }
         inputImageUrl.text = imageUrl;
         inputName.text = selectedRoom.roomName;
         inputDescription.text = selectedRoom.roomDescription;
@@ -121,7 +118,9 @@ public class SceneComponentHandler : MonoBehaviour
 
     public void OnUpdateReplaceImage() {
         string imageUrl = Path.Combine(StaticUrl.imageFolderPath, selectedRoom.roomTexture);
-        imageUrl = "..." + imageUrl.Substring(imageUrl.Length - 25);
+        if (imageUrl.Length > 30) {
+            imageUrl = "..." + imageUrl.Substring(imageUrl.Length - 25);
+        }
         inputImageUrl.text = imageUrl;
         currentSceneThumbnail.RefrestThumbnail();
     }
@@ -133,7 +132,7 @@ public class SceneComponentHandler : MonoBehaviour
     }
 
     public void OnValueChangedSceneName() {
-        CheckDigitLetterSpaceCharacter(inputName);
+        //CheckDigitLetterSpaceCharacter(inputName);
     }
 
     public void OnUpdateSceneDescription() {
@@ -141,7 +140,7 @@ public class SceneComponentHandler : MonoBehaviour
     }
 
     public void OnValueChangedSceneDescription() {
-        CheckDigitLetterSpaceCharacter(inputDescription);
+        //CheckDigitLetterSpaceCharacter(inputDescription);
     }
 
     public void OnUpdateViewPointY() {
@@ -300,5 +299,15 @@ public class SceneComponentHandler : MonoBehaviour
 
     private void CullLastChar(InputField inputField) {
         inputField.text = inputField.text.Substring(0, inputField.text.Length - 1);
+    }
+
+    public void ActiveInfo(bool isActive) {
+        if (isActive) {
+            StaticData.helpIndexCode = 1;
+            StaticData.currentButtonTransform = buttonInfo.transform;
+            OnButtonInfoEnter.Raise();
+        } else {
+            OnButtonInfoExit.Raise();
+        }
     }
 }

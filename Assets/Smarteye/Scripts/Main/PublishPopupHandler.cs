@@ -71,19 +71,23 @@ public class PublishPopupHandler : MonoBehaviour
         inputTextDescription.text = SessionHandler.Instance.ProjectDescription;
         categoryDropdown.value = GetCategoryIndex(SessionHandler.Instance.ProjectCategory);
         UpdateThumbnail();
-        string projectPrivacy = SessionHandler.Instance.ProjectPrivacy;
-        if (projectPrivacy == "public") {
-            togglePublic.isOn = true;
-        } else {
-            togglePrivate.isOn = true;
-            SessionHandler.Instance.EditProjectPrivacy("private");
-        }
+        //string projectPrivacy = SessionHandler.Instance.ProjectPrivacy;
+        //if (projectPrivacy == "public") {
+        //    togglePublic.isOn = true;
+        //} else {
+        //    togglePrivate.isOn = true;
+        //    SessionHandler.Instance.EditProjectPrivacy("private");
+        //}
+        EditProjectPrivacyPublic();
     }
 
     private void UpdateThumbnail() {
         string thumbnailPath = StaticUrl.projectPath + "/" + SessionHandler.Instance.ProjectThumbnail;
         if (File.Exists(thumbnailPath)) {
             GetThumbnailToUpload(thumbnailPath);
+        } else {
+            inputTextThumbnail.text = "";
+            thumbnailRawImage.gameObject.SetActive(false);
         }
     }
 
@@ -144,6 +148,10 @@ public class PublishPopupHandler : MonoBehaviour
     }
 
     public void Publish() {
+        if(string.IsNullOrEmpty(inputTextDescription.text) || string.IsNullOrEmpty(SessionHandler.Instance.ProjectThumbnail)) {
+            MessageHandler.Instance.ActivePanel("Insert description and thumbnail file before upload");
+            return;
+        }
         publishAPI.ConfirmPublish(ClosePublishProgress);
         publishProgress.SetActive(true);
     }

@@ -11,6 +11,8 @@ public class ConfigVideoPopup : MonoBehaviour {
     private InputField input_Caption;
     [SerializeField]
     private InputField input_VideoUrl;
+    [SerializeField]
+    private Button buttonSave;
 
     [SerializeField]
     private Image content_Edit;
@@ -103,6 +105,10 @@ public class ConfigVideoPopup : MonoBehaviour {
     public void OnSave() {
         currentVideoPopups.CopyData(videoPopupsCache);
         CloseConfigure();
+    }
+
+    public void SetButtonSaveInteract (bool isActive) {
+        buttonSave.interactable = isActive;
     }
 
     private void SpawnSlideNumber(int index) {

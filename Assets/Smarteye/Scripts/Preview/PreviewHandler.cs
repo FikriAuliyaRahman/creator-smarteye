@@ -4,7 +4,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public class PreviewHandler : PanelObject {
-    public event Action OnActivePreview;
+    [SerializeField]
+    private GameEvent OnActivePreview;
     public static PreviewHandler Instance { get; private set; }
 
     private void Awake() {
@@ -17,6 +18,6 @@ public class PreviewHandler : PanelObject {
 
     public void InitHandler() {
         SetOverlayToPanelHandler();
-        OnActivePreview.Invoke();
+        OnActivePreview.Raise();
     }
 }

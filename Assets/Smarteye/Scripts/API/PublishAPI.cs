@@ -8,6 +8,8 @@ using UnityEngine.Networking;
 
 public class PublishAPI : MonoBehaviour
 {
+    [SerializeField]
+    private PublishPopupHandler publishPopupHandler;
     private event Action UploadDone;
     private UploadDataReturn uploadDataReturn;
     private ProjectData projectData;
@@ -31,11 +33,11 @@ public class PublishAPI : MonoBehaviour
         if (string.IsNullOrEmpty(projectData.projectId)) {
             uploadUrl = StaticUrl.serverUrl + "/api/v1/vrcontents";
             hasId = false;
-            ConfirmationHandler.Instance.ActivePanel("Publish new project?\nAll progress will be saved", Publish);
+            ConfirmationHandler.Instance.ActivePanel("Publish new project?\nAll progress will be saved", Publish, publishPopupHandler.ClosePublishProgress);
         } else {
             uploadUrl = StaticUrl.serverUrl + "/api/v1/vrcontents/" + projectData.projectId;
             hasId = true;
-            ConfirmationHandler.Instance.ActivePanel("Update published project?\nAll progress will be saved", Publish);
+            ConfirmationHandler.Instance.ActivePanel("Update published project?\nAll progress will be saved", Publish, publishPopupHandler.ClosePublishProgress);
         }
     }
 
@@ -51,6 +53,7 @@ public class PublishAPI : MonoBehaviour
         bool success = false;
         responseCode = 0;
         SessionHandler.Instance.WriteProjectData();
+        SessionHandler.Instance.SetImageSlideData();
         SessionHandler.Instance.WriteVrData();
         List<string> imagesPath = new List<string>();
         if (!string.IsNullOrEmpty(vrData.mapTexture)) {
@@ -105,7 +108,7 @@ public class PublishAPI : MonoBehaviour
                 yield return null;
             }
             form.AddBinaryData("images", imageFiles[i].downloadHandler.data, imagesPath[i]);
-            print(StaticUrl.imageFolderPath + imagesPath[i]);
+            print(imagesPath[i]);
         }
 
         //VR Data Json
@@ -136,8 +139,8 @@ public class PublishAPI : MonoBehaviour
                 AsyncOperation request = webRequest.SendWebRequest();
                 while (!request.isDone) {
                     yield return null;
-                    print("progress, " + request.progress);
-                    StaticData.uploadProgress = request.progress;
+                    float progress = Mathf.Clamp(request.progress * 2, 0f, 0.99f);
+                    StaticData.uploadProgress = progress;
                 }
                 if (webRequest.isNetworkError || webRequest.isHttpError) {
                     if (webRequest.responseCode == 404) {
@@ -156,8 +159,9 @@ public class PublishAPI : MonoBehaviour
                 AsyncOperation request = webRequest.SendWebRequest();
                 while (!request.isDone) {
                     yield return null;
-                    print("progress, " + request.progress);
-                    StaticData.uploadProgress = request.progress;
+                    float progress = Mathf.Clamp(request.progress * 2f, 0f, 0.99f);
+                    print("progress, " + progress);
+                    StaticData.uploadProgress = progress;
                 }
                 if (webRequest.isNetworkError || webRequest.isHttpError) {
                     Debug.Log(webRequest.error);

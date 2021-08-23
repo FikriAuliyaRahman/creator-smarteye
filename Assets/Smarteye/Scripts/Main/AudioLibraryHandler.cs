@@ -40,6 +40,12 @@ public class AudioLibraryHandler : MonoBehaviour
         audioLibrary.SetActive(false);
     }
 
+    public void ResetAllData() {
+        allAudioFile.Clear();
+        fileNameCache = "";
+        audioLibrarySelected = null;
+    }
+
     public IEnumerator InitHandler() {
         CloseLibrary();
         yield return StartCoroutine(RefreshAudioList());
@@ -118,12 +124,14 @@ public class AudioLibraryHandler : MonoBehaviour
                     audioFile.fileName = fileName;
                     audioFile.clip = NAudioPlayer.FromMp3Data(www.bytes);
                     allAudioFile.Add(audioFile);
+                    ProcessNotifHandler.Instance.ActivePanel("Initializing " + fileName);
                 }
             } else {
                 audioFile = allAudioFile.Find(result => result.fileName == fileName);
             }
             SpawnAudioListObj(audioFile);
         }
+        ProcessNotifHandler.Instance.Done();
     }
 
     public void ConfirmDeleteAudioByFileName(string fileName) {

@@ -5,23 +5,25 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-public class VrDataHandler : MonoBehaviour
-{
+public class VrDataHandler : MonoBehaviour {
     public List<string> scenarioNameList = new List<string>();
     [SerializeField]
     private string lastSaveImagePath;
     [SerializeField]
     private List<TextureCached> textureCachedList;
+    private Texture2D tex;
 
     [Serializable]
     public class TextureCached {
         public string fileName;
         public string path;
-        public Texture2D tex;
+        //public Texture2D tex;
         public Texture2D thumbnail;
     }
 
     public static VrDataHandler Instance { get; private set; }
+
+
 
     private void Awake() {
         if (Instance == null) {
@@ -29,7 +31,15 @@ public class VrDataHandler : MonoBehaviour
         } else {
             Destroy(this);
         }
+        tex = new Texture2D(4, 4, TextureFormat.DXT1, false);
     }
+
+    public void ResetAllData() {
+        scenarioNameList.Clear();
+        lastSaveImagePath = null;
+        textureCachedList.Clear();
+    }
+
     #region VR Room List Component
     public void SetScenarioNameList() {
         scenarioNameList.Clear();
@@ -70,6 +80,8 @@ public class VrDataHandler : MonoBehaviour
     public void DeleteImage(int index) {
         string fileName = SessionHandler.Instance.VrDataRoomList[index].roomTexture;
         TextureCached textureCached = textureCachedList.Find(data => data.fileName == fileName);
+        //Destroy(textureCached.tex);
+        Destroy(textureCached.thumbnail);
         textureCachedList.Remove(textureCached);
         File.Delete(Path.Combine(StaticUrl.imageFolderPath, fileName));
     }
@@ -121,25 +133,50 @@ public class VrDataHandler : MonoBehaviour
         TextureCached newTextureCached = new TextureCached();
         newTextureCached.path = path;
         newTextureCached.fileName = Path.GetFileName(path);
-        Texture2D tex = new Texture2D(4, 4, TextureFormat.ARGB32, false);
+        tex = new Texture2D(4, 4, TextureFormat.ARGB32, false);
         byte[] fileData;
         fileData = File.ReadAllBytes(path);
         tex.LoadImage(fileData);
         yield return tex;
-        newTextureCached.tex = tex;
+        //newTextureCached.tex = tex;
 
         Vector2 thumbnailSize = GetThumbnailSize(tex, 256);
-        newTextureCached.thumbnail = TextureScale.Bilinear(tex, (int)thumbnailSize.x, (int)thumbnailSize.y);
+        newTextureCached.thumbnail = Resize(tex, (int)thumbnailSize.x, (int)thumbnailSize.y);
+        //newTextureCached.thumbnail = TextureScaler.scaled(tex, (int)thumbnailSize.x, (int)thumbnailSize.y);
+        //newTextureCached.thumbnail = TextureScale.Bilinear(tex, (int)thumbnailSize.x, (int)thumbnailSize.y);
 
         textureCachedList.Add(newTextureCached);
+        tex = null;
+        Resources.UnloadUnusedAssets();
+    }
+
+    Texture2D Resize(Texture2D texture2D, int targetX, int targetY) {
+        RenderTexture rt = new RenderTexture(targetX, targetY, 24);
+        RenderTexture.active = rt;
+        Graphics.Blit(texture2D, rt);
+        Texture2D result = new Texture2D(targetX, targetY);
+        result.ReadPixels(new Rect(0, 0, targetX, targetY), 0, 0);
+        result.Apply();
+        return result;
     }
 
     public void ReplaceImageFile(string newFilePath) {
+        FileInfo fileInfo = new FileInfo(newFilePath);
+        if (fileInfo.Length > 5000000) {
+            MessageHandler.Instance.ActivePanel("Max file size is 5MB");
+            return;
+        }
         string fileName = SceneListHandler.Instance.GetCurrentVrRoom().roomTexture;
         string newFileName = Path.GetFileName(newFilePath);
-        if (Path.GetExtension(fileName) != Path.GetExtension(newFileName)) {
-            MessageHandler.Instance.ActivePanel("File extension must be the same");
-            return;
+        string newExt = Path.GetExtension(newFileName).ToLower();
+        string oldExt = Path.GetExtension(fileName).ToLower();
+        if (oldExt != newExt) {
+            if (IsExtensionImg(oldExt) && IsExtensionImg(newExt)) {
+
+            } else {
+                MessageHandler.Instance.ActivePanel("File format must be the same");
+                return;
+            }
         }
         TextureCached textureCached = textureCachedList.Find(data => data.fileName == fileName);
         if (textureCached == null) {
@@ -156,16 +193,21 @@ public class VrDataHandler : MonoBehaviour
     }
 
     private IEnumerator ReplaceTextureCachedByPath(TextureCached textureCached) {
-        Texture2D tex = new Texture2D(4, 4, TextureFormat.ARGB32, false);
+        tex = new Texture2D(4, 4, TextureFormat.ARGB32, false);
         byte[] fileData;
         fileData = File.ReadAllBytes(textureCached.path);
         tex.LoadImage(fileData);
         yield return tex;
-        textureCached.tex = tex;
+        //Destroy(textureCached.tex);
+        Destroy(textureCached.thumbnail);
+        //textureCached.tex = tex;
         Vector2 thumbnailSize = GetThumbnailSize(tex, 256);
-        textureCached.thumbnail = TextureScale.Bilinear(tex, (int)thumbnailSize.x, (int)thumbnailSize.y);
+        textureCached.thumbnail = Resize(tex, (int)thumbnailSize.x, (int)thumbnailSize.y);
+        //textureCached.thumbnail = TextureScale.Bilinear(tex, (int)thumbnailSize.x, (int)thumbnailSize.y);
         SphereEditModeHandler.Instance.SetSphereTexture();
         SceneComponentHandler.Instance.OnUpdateReplaceImage();
+        tex = null;
+        Resources.UnloadUnusedAssets();
     }
 
     private Vector2 GetThumbnailSize(Texture2D original, int maxPixels) {
@@ -185,9 +227,17 @@ public class VrDataHandler : MonoBehaviour
         return textureCached.thumbnail;
     }
 
-    public Texture2D GetTextureByFileName(string fileName) {
-        TextureCached textureCached = textureCachedList.Find(data => data.fileName == fileName);
-        return textureCached.tex;
+    //public Texture2D GetTextureByFileName(string fileName) {
+    //    TextureCached textureCached = textureCachedList.Find(data => data.fileName == fileName);
+    //    return textureCached.tex;
+    //}
+
+    private bool IsExtensionImg(string ext) {
+        if (ext == ".jpg" || ext == ".jpeg" || ext == ".png") {
+            return true;
+        } else {
+            return false;
+        }
+        #endregion
     }
-    #endregion
 }

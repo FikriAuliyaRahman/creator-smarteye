@@ -8,6 +8,11 @@ using UnityEngine.Video;
 public class ConfigVideo : MonoBehaviour
 {
     [SerializeField]
+    private GameEvent OnVideoPrepareInit;
+    [SerializeField]
+    private GameEvent OnVideoPrepareDone;
+
+    [SerializeField]
     private Text title;
     [SerializeField]
     private Text caption;
@@ -28,6 +33,8 @@ public class ConfigVideo : MonoBehaviour
     private RawImage rawImage;
     [SerializeField]
     private AspectRatioFitter aspectRatio;
+    [SerializeField]
+    private TextVerticalFitter textVerticalFitter;
 
     private VrData.VideoSlidePopup currentVideoData;
     private int currentIndex = 0;
@@ -52,6 +59,7 @@ public class ConfigVideo : MonoBehaviour
         UpdateButtonNextPrev();
         UpdateCaption(currentVideoData.content.slides[currentIndex].description);
         UpdateVideoUrl();
+        textVerticalFitter.SetText(currentVideoData.content.slides[currentIndex].description);
     }
 
     public void UpdateTitle(string content) {
@@ -63,19 +71,16 @@ public class ConfigVideo : MonoBehaviour
     }
 
     public void UpdateVideoUrl() {
+        OnVideoPrepareInit.Raise();
+        string videoUrl = currentVideoData.content.slides[currentIndex].videoURL;
+        rawImage.color = Color.clear;
         StopAllCoroutines();
         videoPlayer.Stop();
-        string videoUrl = currentVideoData.content.slides[currentIndex].videoURL;
-        message.text = "Loading video...";
-        rawImage.color = Color.clear;
-        //if (string.IsNullOrEmpty(videoId)) {
-        //    VideoAPI.Instance.GetVideoId(currentVideoData.content.slides[currentIndex], GetVideoDone);
-        //} else {
-        //    PlayVideo(videoId);
-        //}
         if (string.IsNullOrEmpty(videoUrl)) {
+            message.text = "Url is empty...";
             return;
         }
+        message.text = "Loading video...";
         VideoAPI.Instance.GetVideoId(currentVideoData.content.slides[currentIndex], GetVideoDone);
     }
 
@@ -93,6 +98,8 @@ public class ConfigVideo : MonoBehaviour
 
     public void PlayVideo(string id) {
         videoPlayer.url = id;
+        if (!this.gameObject.activeSelf)
+            return;
         StartCoroutine(PlayVideoCoroutine());
     }
 
@@ -107,6 +114,7 @@ public class ConfigVideo : MonoBehaviour
         rawImage.texture = videoPlayer.texture;
         aspectRatio.aspectRatio = (float)videoPlayer.texture.width / (float)videoPlayer.texture.height;
         videoPlayer.Play();
+        OnVideoPrepareDone.Raise();
     }
 
     private void ClearOutRenderTexture(RenderTexture renderTexture) {
@@ -146,5 +154,13 @@ public class ConfigVideo : MonoBehaviour
         if (newIndex < 0)
             return;
         SelectSlide(newIndex);
+    }
+
+    public void StopVideo() {
+        videoPlayer.Stop();
+    }
+
+    private void OnDisable() {
+        videoPlayer.Stop();
     }
 }

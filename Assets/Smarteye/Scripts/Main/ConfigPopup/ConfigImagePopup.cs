@@ -97,9 +97,14 @@ public class ConfigImagePopup : MonoBehaviour {
     }
 
     public void AddImageDone(string url) {
+        FileInfo fileInfo = new FileInfo(url);
+        if (fileInfo.Length > 1000000) {
+            MessageHandler.Instance.ActivePanel("Max file size is 1MB");
+            return;
+        }
         imageSlidePopupCache.content.slides[currentIndex].imgUrl = url;
-        input_ImageUrl.text = Path.GetFileName(imageSlidePopupCache.content.slides[currentIndex].imgUrl);
-
+        string urlWithoutSpace = url.Replace(" ", "");
+        input_ImageUrl.text = Path.GetFileName(urlWithoutSpace);
         configureImage.UpdateImageUrl();
     }
 

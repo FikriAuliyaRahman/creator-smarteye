@@ -1,0 +1,26 @@
+{
+    "unitName": "dwdw",
+    "bgm": "",
+    "mapTexture": "",
+    "roomList": [
+        {
+            "roomTexture": "1.PNG",
+            "roomName": "New Room",
+            "roomDescription": "",
+            "roomAudio": [],
+            "roomRotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "roomMapPosition": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "roomButton": [],
+            "roomInfo": [],
+            "imageSlidePopup": [],
+            "videoSlidePopup": []
+        }
+    ]
+}

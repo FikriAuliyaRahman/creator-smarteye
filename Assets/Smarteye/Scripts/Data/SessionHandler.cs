@@ -93,6 +93,20 @@ public class SessionHandler : MonoBehaviour
         }
     }
 
+    public void ClearAllData() {
+        currentProjectData.SetNew("");
+        currentVrData.SetNew("");
+    }
+
+    public void ClearSettingData() {
+        string path = StaticUrl.GetSettingDataPath();
+        if (File.Exists(path)) {
+            File.Delete(path);
+        }
+        ClearAllData();
+        SceneLoader.Instance.LoadScene("Start");
+    }
+
     public void ReadSettingData() {
         string path = StaticUrl.GetSettingDataPath();
         if (!File.Exists(path)) {
@@ -174,8 +188,9 @@ public class SessionHandler : MonoBehaviour
         for (int i = 0; i < content.slides.Count; i++) {
             string originUrl = content.slides[i].imgUrl;
             string fileName = Path.GetFileName(originUrl);
-            string templatePath =  "/" + StaticUrl.imageSlideFolder + "/" + fileName;
-            string copyUrl = Path.Combine(StaticUrl.imageSlideFolderPath, fileName);
+            string fileNameRemoveSpace = fileName.Replace(" ", "");
+            string templatePath =  "/" + StaticUrl.imageSlideFolder + "/" + fileNameRemoveSpace;
+            string copyUrl = Path.Combine(StaticUrl.imageSlideFolderPath, fileNameRemoveSpace);
             content.slides[i].imgUrl = templatePath;
             if (originUrl != templatePath) {
                 File.Copy(originUrl, copyUrl, true);

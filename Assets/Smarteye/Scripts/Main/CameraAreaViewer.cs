@@ -26,21 +26,6 @@ public class CameraAreaViewer : MonoBehaviour
         resolution = new Vector2(Screen.width, Screen.height);
     }
 
-    private void OnEnable() {
-        StartCoroutine(LateOnEnableCo());
-    }
-
-    private IEnumerator LateOnEnableCo() {
-        yield return new WaitForEndOfFrame();
-        MainHandler.Instance.OnActiveMain += SetMainMode;
-        PreviewHandler.Instance.OnActivePreview += SetPreviewMode;
-    }
-
-    private void OnDisable() {
-        MainHandler.Instance.OnActiveMain -= SetMainMode;
-        PreviewHandler.Instance.OnActivePreview -= SetPreviewMode;
-    }
-
     private void Start() {
         SetCameraViewportRect();
     }

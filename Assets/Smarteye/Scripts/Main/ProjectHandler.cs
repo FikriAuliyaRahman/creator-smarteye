@@ -10,6 +10,8 @@ using UnityEngine.UI;
 public class ProjectHandler : MonoBehaviour
 {
     [SerializeField]
+    private GameEvent OnResetProject;
+    [SerializeField]
     private AddSceneThumbnail addSceneThumbnail;
     [SerializeField]
     private GameObject newProject;
@@ -37,7 +39,6 @@ public class ProjectHandler : MonoBehaviour
     public void InitHandler() {
         CloseNewProject();
         InitRecentProject();
-        addSceneThumbnail.RefreshStatus();
     }
 
     #region Open Project
@@ -87,7 +88,9 @@ public class ProjectHandler : MonoBehaviour
             ToastMessageHandler.Instance.ActiveToastMessage("Project title cannot be empty", false);
             return;
         }
-
+        if(inputNewProjectLocation.text.Length == 1) {
+            inputNewProjectLocation.text += ":";
+        }
         string projectPath = inputNewProjectLocation.text + "/" + inputNewProjectTitle.text;
 
         if (Directory.Exists(projectPath)) {
@@ -174,9 +177,10 @@ public class ProjectHandler : MonoBehaviour
     private void UpdateRecentProjectList(RecentProject newRecent) {
         List<RecentProject> recentProjectList = SessionHandler.Instance.RecentProjectList;
         bool itemExist = recentProjectList.Exists(result => result.projectPath == newRecent.projectPath);
-        if (itemExist) {
+        while (itemExist) {
             int itemIndex = recentProjectList.FindIndex(result => result.projectPath == newRecent.projectPath);
             recentProjectList.RemoveAt(itemIndex);
+            itemExist = recentProjectList.Exists(result => result.projectPath == newRecent.projectPath);
         }
         recentProjectList.Insert(0, newRecent);
         if (recentProjectList.Count > 10) {
@@ -200,13 +204,11 @@ public class ProjectHandler : MonoBehaviour
     }
 
     private void LoadProject() {
+        OnResetProject.Raise();
         SessionHandler.Instance.ReadProjectData();
         SessionHandler.Instance.ReadVrData();
-
         RecentProject recentProject = new RecentProject(SessionHandler.Instance.ProjectDataName, StaticUrl.projectPath);
         UpdateRecentProjectList(recentProject);
-        addSceneThumbnail.RefreshStatus();
-
         StartCoroutine(LoadProjectCo());
     }
 

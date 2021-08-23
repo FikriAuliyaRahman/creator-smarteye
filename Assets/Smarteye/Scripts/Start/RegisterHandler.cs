@@ -48,10 +48,10 @@ public class RegisterHandler : PanelObject
         inputPassword.CheckField(inputPassword.inputField.text.Length < 8, "Password too short");
         inputPassword.CheckField(inputPassword.inputField.text.Length == 0, "Fill your password");
         inputConfirmPassword.CheckField(inputPassword.inputField.text != inputConfirmPassword.inputField.text, "Password did not match");
-        if (!toggleAgree.isOn) {
-            ToastMessageHandler.Instance.ActiveToastMessage("Agree for user agreement to continue", false);
-            return;
-        }
+        //if (!toggleAgree.isOn) {
+        //    ToastMessageHandler.Instance.ActiveToastMessage("Agree for user agreement to continue", false);
+        //    return;
+        //}
         if (!canRegister) {
             return;
         }
@@ -61,7 +61,7 @@ public class RegisterHandler : PanelObject
         form.AddField("username", inputUsername.inputField.text);
         form.AddField("email", inputEmail.inputField.text);
         form.AddField("password", inputPassword.inputField.text);
-        form.AddField("device", "android");
+        form.AddField("device[]", "android");
         registerAPI.Register(form, RegisterReturnAPI);
     }
 

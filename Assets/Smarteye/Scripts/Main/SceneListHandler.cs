@@ -13,8 +13,8 @@ public class SceneListHandler : MonoBehaviour
     [SerializeField]
     private Transform sceneListContent;
     [SerializeField]
+    private GameEvent OnSelectThumbnail;
     private SceneThumbnail currentSceneThumbnail;
-    public event Action<SceneThumbnail> OnSelectThumbnail;
 
     private string pathImageCache;
 
@@ -28,6 +28,10 @@ public class SceneListHandler : MonoBehaviour
         }
     }
 
+    public void ResetAllData() {
+        currentSceneThumbnail = null;
+    }
+
     public IEnumerator InitHandler() {
         yield return StartCoroutine(InitSceneThumbnailCo());
     }
@@ -37,10 +41,12 @@ public class SceneListHandler : MonoBehaviour
         RemoveUnusedVrRoom(sceneList);
         for (int i = 0; i < sceneList.Count; i++) {
             string path = Path.Combine(StaticUrl.imageFolderPath, sceneList[i].roomTexture);
+            ProcessNotifHandler.Instance.ActivePanel("Initializing " + path);
             yield return StartCoroutine(VrDataHandler.Instance.SetTextureCachedByPath(path));
         }
         SpawnAllSpawnSceneThumbnail();
         SceneComponentHandler.Instance.InitSceneComponent();
+        ProcessNotifHandler.Instance.Done();
     }
 
     private void RemoveUnusedVrRoom(List<VrData.RoomComponent> sceneList) {
@@ -67,6 +73,11 @@ public class SceneListHandler : MonoBehaviour
     }
 
     private void SetNewScene() {
+        FileInfo fileInfo = new FileInfo(pathImageCache);
+        if (fileInfo.Length > 5000000) {
+            MessageHandler.Instance.ActivePanel("Max file size is 5MB");
+            return;
+        }
         VrDataHandler.Instance.CopyImageFile(pathImageCache);
         VrData.RoomComponent newSceneRoom = new VrData.RoomComponent();
         newSceneRoom.roomName = "New Room";
@@ -86,7 +97,9 @@ public class SceneListHandler : MonoBehaviour
     }
 
     private IEnumerator SpawnNewSceneThumbnailCoroutine(string path, VrData.RoomComponent sceneRoom) {
+        ToastMessageHandler.Instance.ActiveToastMessage("processing " + path);
         yield return StartCoroutine(VrDataHandler.Instance.SetTextureCachedByPath(path));
+        ToastMessageHandler.Instance.ActiveToastMessageWithTime("processing " + path + " done", 2f);
         SpawnSceneThumbnail(sceneRoom, true);
         SceneComponentHandler.Instance.RefreshScenePanel();
     }
@@ -115,7 +128,7 @@ public class SceneListHandler : MonoBehaviour
         }
     }
 
-    private void ResetAllSpawnSceneThumbnail() {
+    public void ResetAllSpawnSceneThumbnail() {
         SceneThumbnail[] list = sceneListContent.GetComponentsInChildren<SceneThumbnail>();
         for (int i = 0; i < list.Length; i++) {
             sceneRoomPool.AddObjectToPool(list[i].gameObject);
@@ -142,6 +155,7 @@ public class SceneListHandler : MonoBehaviour
         if (currentSceneThumbnail != null)
             currentSceneThumbnail.DeselectScenario();
         currentSceneThumbnail = thumbnail;
-        OnSelectThumbnail.Invoke(currentSceneThumbnail);
+        StaticData.currentSceneThumbnail = currentSceneThumbnail;
+        OnSelectThumbnail.Raise();
     }
 }

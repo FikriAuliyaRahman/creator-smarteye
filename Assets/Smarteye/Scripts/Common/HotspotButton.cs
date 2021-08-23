@@ -1,9 +1,16 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class HotspotButton : MonoBehaviour
 {
+    [SerializeField]
+    private GameEvent OnButtonHotspotEnter;
+    [SerializeField]
+    private GameEvent OnButtonHotspotExit;
+    [SerializeField]
+    private GameEvent OnButtonHotspotDrag;
     [SerializeField]
     private GameObject outline;
     [SerializeField]
@@ -17,26 +24,31 @@ public class HotspotButton : MonoBehaviour
     [SerializeField]
     private HotspotObj hotspotObj;
     [SerializeField]
+    private Image image;
+    [SerializeField]
+    private Sprite img1;
+    [SerializeField]
+    private Sprite img2;
+    [SerializeField]
+    private Sprite img3;
+    [SerializeField]
+    private Sprite img4;
+    [SerializeField]
     private bool isPreview;
 
     private void OnEnable() {
-        PreviewHandler.Instance.OnActivePreview += OnPreview;
-        MainHandler.Instance.OnActiveMain += OnMain;
         DeactiveAllPopup();
     }
 
-    private void OnDisable() {
-        PreviewHandler.Instance.OnActivePreview -= OnPreview;
-        MainHandler.Instance.OnActiveMain -= OnMain;
-    }
-
-    private void OnPreview() {
+    public void OnPreview() {
         isPreview = true;
+        canvasButton.SetActive(true);
         DeactiveAllPopup();
     }
 
-    private void OnMain() {
+    public void OnMain() {
         isPreview = false;
+        canvasButton.SetActive(true);
         DeactiveAllPopup();
     }
 
@@ -48,7 +60,27 @@ public class HotspotButton : MonoBehaviour
 
     public void InitObj(HotspotObj _hotspotObj) {
         hotspotObj = _hotspotObj;
+        UpdateSprite();
         UpdateRotation();
+    }
+
+    public void UpdateSprite() {
+        switch (hotspotObj.GetHotspotType()) {
+            case HotspotType.Navigation:
+            image.sprite = img1;
+            break;
+            case HotspotType.TextPopup:
+            image.sprite = img2;
+            break;
+            case HotspotType.ImagePopup:
+            image.sprite = img3;
+            break;
+            case HotspotType.VideoPopup:
+            image.sprite = img4;
+            break;
+            default:
+            break;
+        }
     }
 
     public void UpdateRotation() {
@@ -92,5 +124,27 @@ public class HotspotButton : MonoBehaviour
     public void ClosePopUp(GameObject popup) {
         popup.SetActive(false);
         canvasButton.SetActive(true);
+    }
+
+    public void OnButtonEnter() {
+        StaticData.currentButtonHotspotTransform = this.transform;
+        OnButtonHotspotEnter.Raise();
+    }
+
+    public void OnButtonExit() {
+        StaticData.currentButtonHotspotTransform = null;
+        OnButtonHotspotExit.Raise();
+    }
+
+    public void OnButtonDrag() {
+        if(StaticData.currentButtonHotspotTransform == this.transform && outline.activeSelf) {
+            OnButtonHotspotDrag.Raise();
+            float xRotation = this.transform.localEulerAngles.x;
+            float yRotation = this.transform.localEulerAngles.y;
+            xRotation = xRotation > 180 ? xRotation - 360 : xRotation;
+            yRotation = yRotation > 180 ? yRotation - 360 : yRotation;
+            Vector3 UpdatedRotation = new Vector3(xRotation, yRotation, 0);
+            hotspotObj.SetFieldRotation(UpdatedRotation);
+        }
     }
 }

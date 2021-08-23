@@ -34,21 +34,14 @@ public class HotspotComponentHandler : MonoBehaviour {
         }
     }
 
-    private void OnEnable() {
-        StartCoroutine(OnEnableCo());
+    public void ResetAllData() {
+        selectedRoom = null;
+        currentSceneThumbnail = null;
+        currentHotspotObj = null;
     }
 
-    private IEnumerator OnEnableCo() {
-        yield return new WaitForEndOfFrame();
-        SceneListHandler.Instance.OnSelectThumbnail += OnSelectThumbnail;
-    }
-
-    private void OnDisable() {
-        SceneListHandler.Instance.OnSelectThumbnail -= OnSelectThumbnail;
-    }
-
-    public void OnSelectThumbnail(SceneThumbnail sceneThumbnail) {
-        currentSceneThumbnail = sceneThumbnail;
+    public void OnSelectThumbnail() {
+        currentSceneThumbnail = StaticData.currentSceneThumbnail;
         selectedRoom = currentSceneThumbnail.GetVrRoom();
         currentHotspotObj = null;
         SpawnAllHotspotObj();
@@ -168,7 +161,7 @@ public class HotspotComponentHandler : MonoBehaviour {
         hotspotButtonPool.AddObjectToPool(hotspotObj.hotspotButton.gameObject);
     }
 
-    private void ResetAllHotspotObj() {
+    public void ResetAllHotspotObj() {
         HotspotObj[] objs = hotspotComponentContent.GetComponentsInChildren<HotspotObj>();
         for (int i = 0; i < objs.Length; i++) {
             objs[i].DeleteHotspotButton();

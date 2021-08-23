@@ -13,6 +13,20 @@ public class BackHandler : MonoBehaviour {
         } else {
             Destroy(this);
         }
+        Application.wantsToQuit += UserQuit;
+    }
+
+    private void OnDestroy() {
+        Application.wantsToQuit -= UserQuit;
+    }
+
+    private bool UserQuit() {
+        if(SessionHandler.Instance.ProjectData.projectTitle.Length > 0) {
+            ConfirmationHandler.Instance.ActivePanel("Are you sure want quit?\nUnsaved project will be lost.", QuitApp, null, false);
+            return false;
+        } else {
+            return true;
+        }
     }
 
     private void Update() {
@@ -37,7 +51,16 @@ public class BackHandler : MonoBehaviour {
     }
 
     public void ConfirmQuitApp() {
-        ConfirmationHandler.Instance.ActivePanel("Close this application?", Application.Quit, null, false);
+        if (SessionHandler.Instance.ProjectData.projectTitle.Length > 0) {
+            ConfirmationHandler.Instance.ActivePanel("Are you sure want to quit?\nUnsaved project will be lost.", QuitApp, null, false);
+        } else {
+            ConfirmationHandler.Instance.ActivePanel("Are you sure want to quit?", QuitApp, null, false);
+        } 
+    }
+
+    private void QuitApp() {
+        Application.wantsToQuit -= UserQuit;
+        Application.Quit();
     }
 
     public void AssignBackEvent(Action eventToAssign) {

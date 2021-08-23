@@ -18,6 +18,11 @@ public class TourUrl : MonoBehaviour
     }
 
     public void CopyUrl() {
+        ToastMessageHandler.Instance.ActiveToastMessageWithTime("Url copied to clipboard", 2f);
         GUIUtility.systemCopyBuffer = url;
+    }
+
+    public void ResetText() {
+        UrlText.text = "";
     }
 }

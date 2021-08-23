@@ -10,7 +10,7 @@ public static class StaticUrl {
     public static string projectData = "projectdata.json";
     public static string projectsDownloadedData = "projects_downloaded.json";
     public static string imageFolder = "images";
-    public static string imageSlideFolder = "images-slide";
+    public static string imageSlideFolder = "images";
     public static string audioFolder = "audios";
     public static string projectPath;
     public static string vrDataPath;

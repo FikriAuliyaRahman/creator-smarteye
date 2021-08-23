@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class MainManager : MonoBehaviour
 {
+    [SerializeField]
+    private GameObject degreeGuide;
     public static MainManager Instance { get; private set; }
 
     private void Awake() {
@@ -28,6 +30,10 @@ public class MainManager : MonoBehaviour
         BackHandler.Instance.AssignBackEvent(null);
     }
 
+    public void ConfirmBackToMain() {
+        ConfirmationHandler.Instance.ActivePanel("Are you sure want to back to welcome page?\nUnsaved project will be lost.", OpenMain);
+    }
+
     public void Logout() {
         SessionHandler.Instance.Logout();
         LoadStartScene();
@@ -47,5 +53,9 @@ public class MainManager : MonoBehaviour
 
     public void LoadStartScene() {
         SceneLoader.Instance.LoadScene("Start");
+    }
+
+    public void SetDegreeGuide(bool isActive) {
+        degreeGuide.SetActive(isActive);
     }
 }
