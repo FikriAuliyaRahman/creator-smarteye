@@ -126,12 +126,16 @@ public class HotspotButton : MonoBehaviour
         canvasButton.SetActive(true);
     }
 
-    public void OnButtonEnter() {
+    public void OnButtonStartDrag() {
+        if (isPreview)
+            return;
         StaticData.currentButtonHotspotTransform = this.transform;
         OnButtonHotspotEnter.Raise();
     }
 
-    public void OnButtonExit() {
+    public void OnButtonEndDrag() {
+        if (isPreview)
+            return;
         StaticData.currentButtonHotspotTransform = null;
         OnButtonHotspotExit.Raise();
     }

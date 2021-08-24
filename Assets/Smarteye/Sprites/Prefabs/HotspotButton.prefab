@@ -486,7 +486,7 @@ MonoBehaviour:
       m_PersistentCalls:
         m_Calls:
         - m_Target: {fileID: 8083011195172583707}
-          m_MethodName: OnButtonEnter
+          m_MethodName: OnButtonStartDrag
           m_Mode: 1
           m_Arguments:
             m_ObjectArgument: {fileID: 0}
@@ -501,7 +501,7 @@ MonoBehaviour:
       m_PersistentCalls:
         m_Calls:
         - m_Target: {fileID: 8083011195172583707}
-          m_MethodName: OnButtonExit
+          m_MethodName: OnButtonEndDrag
           m_Mode: 1
           m_Arguments:
             m_ObjectArgument: {fileID: 0}

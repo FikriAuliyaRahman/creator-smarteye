@@ -187,6 +187,22 @@ public class HotspotObj : MonoBehaviour
         hotspotRotation = rotation;
         inputRotationX.text = hotspotRotation.x.ToString();
         inputRotationY.text = hotspotRotation.y.ToString();
+        switch (type) {
+            case HotspotType.Navigation:
+            roomButton.buttonRotation = hotspotRotation;
+            break;
+            case HotspotType.TextPopup:
+            roomInfo.buttonRotation = hotspotRotation;
+            break;
+            case HotspotType.ImagePopup:
+            imageSlidePopup.iconRotation = hotspotRotation;
+            break;
+            case HotspotType.VideoPopup:
+            videoSlidePopup.iconRotation = hotspotRotation;
+            break;
+            default:
+            break;
+        }
     }
 
     public void OnUpdateRotation() {

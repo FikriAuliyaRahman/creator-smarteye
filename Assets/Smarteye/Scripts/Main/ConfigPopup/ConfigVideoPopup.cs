@@ -92,10 +92,19 @@ public class ConfigVideoPopup : MonoBehaviour {
     }
 
     public void OnVideoUrlFieldEdit() {
-        videoPopupsCache.content.slides[currentIndex].videoURL = input_VideoUrl.text;
-        string videoUrl = videoPopupsCache.content.slides[currentIndex].videoURL;
-        string watchParam = "watch?v=";
-        int startIndex = videoUrl.IndexOf(watchParam) + watchParam.Length;
+        string videoUrl = input_VideoUrl.text;
+        string splitParam = "";
+        if (videoUrl.Contains("watch?v=")) {
+            splitParam = "watch?v=";
+        } else if (videoUrl.Contains("youtu.be/")) {
+            splitParam = "youtu.be/";
+        } else {
+            MessageHandler.Instance.ActivePanel("Youtube URL is invalid");
+            input_VideoUrl.text = videoPopupsCache.content.slides[currentIndex].videoURL;
+            return;
+        }
+        videoPopupsCache.content.slides[currentIndex].videoURL = videoUrl;
+        int startIndex = videoUrl.IndexOf(splitParam) + splitParam.Length;
         string videoId = videoUrl.Substring(startIndex);
         videoPopupsCache.content.slides[currentIndex].videoId = videoId;
         print(videoId);
