@@ -113,6 +113,7 @@ public class ConfigVideoPopup : MonoBehaviour {
 
     public void OnSave() {
         currentVideoPopups.CopyData(videoPopupsCache);
+        StaticData.currentHotspotObj.UpdateTitle(currentVideoPopups.content.title);
         CloseConfigure();
     }
 

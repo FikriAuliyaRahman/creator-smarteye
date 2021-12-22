@@ -12,7 +12,7 @@ public class MainHandler : PanelObject {
     [SerializeField]
     private GameObject content_Start;
     [SerializeField]
-    private GameObject content_Edit;
+    private List<GameObject> content_Edit;
     [SerializeField]
     private Text text_EditModeHeader;
     [SerializeField]
@@ -72,7 +72,9 @@ public class MainHandler : PanelObject {
 
     public void OpenContentStart() {
         content_Start.SetActive(true);
-        content_Edit.SetActive(false);
+        for (int i = 0; i < content_Edit.Count; i++) {
+            content_Edit[i].SetActive(false);
+        }
         SetEditModeHeader("Welcome");
         ProjectHandler.Instance.InitHandler();
         OnWelcomePanel.Raise();
@@ -80,7 +82,9 @@ public class MainHandler : PanelObject {
 
     public void OpenContentEdit() {
         content_Start.SetActive(false);
-        content_Edit.SetActive(true);
+        for (int i = 0; i < content_Edit.Count; i++) {
+            content_Edit[i].SetActive(true);
+        }
         SetHeaderTitleWithProjectName();
         OpenSceneComponent();
         ProjectHandler.Instance.InitHandler();

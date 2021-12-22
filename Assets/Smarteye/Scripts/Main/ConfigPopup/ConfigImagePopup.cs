@@ -110,6 +110,7 @@ public class ConfigImagePopup : MonoBehaviour {
 
     public void OnSave() {
         currentImageSlidePopup.CopyData(imageSlidePopupCache);
+        StaticData.currentHotspotObj.UpdateTitle(imageSlidePopupCache.content.title);
         CloseConfigure();
     }
 

@@ -6,7 +6,9 @@ using UnityEngine.UI;
 public class TourUrl : MonoBehaviour
 {
     [SerializeField]
-    private Text UrlText;
+    private Text urlText;
+    [SerializeField]
+    private List<GameObject> tourComponentList;
     private string url;
 
     public void UpdateText() {
@@ -14,7 +16,20 @@ public class TourUrl : MonoBehaviour
         if (!string.IsNullOrEmpty(url)) {
             url = "https://tour.smarteye.id/?id=" + url;
         }
-        UrlText.text = url;
+        urlText.text = url;
+        SetTourUrlVisible();
+    }
+
+    public void SetTourUrlVisible() {
+        if(urlText.text.Length == 0) {
+            for (int i = 0; i < tourComponentList.Count; i++) {
+                tourComponentList[i].SetActive(false);
+            }
+        } else {
+            for (int i = 0; i < tourComponentList.Count; i++) {
+                tourComponentList[i].SetActive(true);
+            }
+        }
     }
 
     public void CopyUrl() {
@@ -23,6 +38,7 @@ public class TourUrl : MonoBehaviour
     }
 
     public void ResetText() {
-        UrlText.text = "";
+        urlText.text = "";
+        SetTourUrlVisible();
     }
 }

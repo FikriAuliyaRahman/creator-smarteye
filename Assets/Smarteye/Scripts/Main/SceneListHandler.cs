@@ -68,8 +68,9 @@ public class SceneListHandler : MonoBehaviour
     }
 
     public void AddSceneDone(string url) {
-        ConfirmationHandler.Instance.ActivePanel("Is the following file is a 360 media : " + Path.GetFileName(url) + "?", SetNewScene);
+        //ConfirmationHandler.Instance.ActivePanel("Is the following file is a 360 media : " + Path.GetFileName(url) + "?", SetNewScene);
         pathImageCache = url;
+        SetNewScene();
     }
 
     private void SetNewScene() {

@@ -82,6 +82,9 @@ public class HotspotObj : MonoBehaviour
             dropdownClickNavigation.ClearOptions();
             dropdownClickNavigation.AddOptions(VrDataHandler.Instance.scenarioNameList);
             dropdownClickNavigation.value = roomButton.roomTargetIndex;
+            string roomTargetName = SessionHandler.Instance.
+                VrDataRoomList[roomButton.roomTargetIndex].roomName;
+            UpdateTitle(roomTargetName);
         }
     }
 
@@ -89,11 +92,15 @@ public class HotspotObj : MonoBehaviour
         HotspotComponentHandler.Instance.DeleteHotspotPreviewComponent(this);
     }
 
-    public void InitObj(VrData.RoomButton _roomButton) {
+    public void InitObj(VrData.RoomButton _roomButton, bool isExpand = false) {
         SetAsRoomButton(_roomButton);
         SpawnHotspotButton();
         SetDropdownClick();
-        OnShrink();
+        if (isExpand) {
+            OnExpand();
+        } else {
+            OnShrink();
+        } 
     }
 
     public void InitObj(VrData.RoomInfo _roomInfo) {
@@ -150,7 +157,9 @@ public class HotspotObj : MonoBehaviour
     private void SetAsRoomButton(VrData.RoomButton _roomButton) {
         roomButton = _roomButton;
         type = HotspotType.Navigation;
-        textName.text = GetDataSourceTypes(type);
+        string roomTargetName = SessionHandler.Instance.
+            VrDataRoomList[roomButton.roomTargetIndex].roomName;
+        UpdateTitle(roomTargetName);
         SetFieldRotation(roomButton.buttonRotation);
         dropdownClickNavigation.gameObject.SetActive(true);
         buttonConfigurePopup.SetActive(false);
@@ -159,7 +168,7 @@ public class HotspotObj : MonoBehaviour
     private void SetAsRoomInfo(VrData.RoomInfo _roomInfo) {
         roomInfo = _roomInfo;
         type = HotspotType.TextPopup;
-        textName.text = GetDataSourceTypes(type);
+        UpdateTitle(roomInfo.title);
         SetFieldRotation(roomInfo.buttonRotation);
         dropdownClickNavigation.gameObject.SetActive(false);
         buttonConfigurePopup.SetActive(true);
@@ -168,7 +177,7 @@ public class HotspotObj : MonoBehaviour
     private void SetAsImageSlidePopup(VrData.ImageSlidePopup _imageSlidePopup) {
         imageSlidePopup = _imageSlidePopup;
         type = HotspotType.ImagePopup;
-        textName.text = GetDataSourceTypes(type);
+        UpdateTitle(imageSlidePopup.content.title);
         SetFieldRotation(imageSlidePopup.iconRotation);
         dropdownClickNavigation.gameObject.SetActive(false);
         buttonConfigurePopup.SetActive(true);
@@ -177,10 +186,21 @@ public class HotspotObj : MonoBehaviour
     private void SetAsVideoSlidePopup(VrData.VideoSlidePopup _videoSlidePopup) {
         videoSlidePopup = _videoSlidePopup;
         type = HotspotType.VideoPopup;
-        textName.text = GetDataSourceTypes(type);
+        UpdateTitle(videoSlidePopup.content.title);
         SetFieldRotation(videoSlidePopup.iconRotation);
         dropdownClickNavigation.gameObject.SetActive(false);
         buttonConfigurePopup.SetActive(true);
+    }
+
+    public void UpdateTitle(string title) {
+        if (!string.IsNullOrEmpty(title)) {
+            if (title.Length > 25) {
+                title = title.Substring(0, 20) + "...";
+            }
+            textName.text = title + " (" + GetDataSourceTypes(type) + ")";
+        } else {
+            textName.text = GetDataSourceTypes(type);
+        }
     }
 
     public void SetFieldRotation(Vector3 rotation) {
@@ -356,6 +376,7 @@ public class HotspotObj : MonoBehaviour
     }
 
     public void ConfigurePopup() {
+        StaticData.currentHotspotObj = this;
         switch (type) {
             case HotspotType.TextPopup:
             ConfigRoomInfoPopup.Instance.OpenConfigure(roomInfo);

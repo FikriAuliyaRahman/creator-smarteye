@@ -10,9 +10,16 @@ public class LoginHandler : PanelObject
     [SerializeField]
     private InputField inputPassword;
     [SerializeField]
+    private Image toggleVisiblePass;
+    [SerializeField]
+    private Sprite visiblePassOn;
+    [SerializeField]
+    private Sprite visiblePassOff;
+    [SerializeField]
     private Toggle toggleRemember;
     [SerializeField]
     private LoginAPI loginAPI;
+    private bool isPassVisible;
 
     public static LoginHandler Instance { get; private set; }
 
@@ -25,6 +32,8 @@ public class LoginHandler : PanelObject
     }
 
     public void InitHandler() {
+        isPassVisible = false;
+        SetToggleVisible(isPassVisible);
         SetOverlayToPanelHandler();
         ClearAllField();
     }
@@ -38,6 +47,22 @@ public class LoginHandler : PanelObject
         } else {
             inputUsername.text = "";
         }
+    }
+
+    public void OnToggleVisible() {
+        isPassVisible = !isPassVisible;
+        SetToggleVisible(isPassVisible);
+    }
+
+    private void SetToggleVisible(bool isTrue) {
+        if (isTrue) {
+            inputPassword.contentType = InputField.ContentType.Standard;
+            toggleVisiblePass.sprite = visiblePassOn;
+        } else {
+            inputPassword.contentType = InputField.ContentType.Password;
+            toggleVisiblePass.sprite = visiblePassOff;
+        }
+        inputPassword.ForceLabelUpdate();
     }
 
     public void Login() {

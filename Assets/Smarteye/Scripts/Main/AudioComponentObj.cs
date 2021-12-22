@@ -47,6 +47,7 @@ public class AudioComponentObj : MonoBehaviour
         input_Volume.text = roomAudio.volume.ToString();
         toggle_IsLoop.isOn = roomAudio.isLoop;
         audioSource.clip = audioFile.clip;
+        audioSource.volume = roomAudio.volume/100;
         clipLength = audioSource.clip.length;
         clipLengthString = TimeFloatToString(clipLength);
         StopAudio();
@@ -65,6 +66,7 @@ public class AudioComponentObj : MonoBehaviour
 
     public void OnVolumeChange() {
         roomAudio.volume = float.Parse(input_Volume.text);
+        audioSource.volume = roomAudio.volume/100;
     }
 
     public void OnSliderClicked(bool isClicked) {

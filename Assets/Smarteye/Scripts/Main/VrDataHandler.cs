@@ -62,6 +62,7 @@ public class VrDataHandler : MonoBehaviour {
         SessionHandler.Instance.VrDataRoomList[index] = SessionHandler.Instance.VrDataRoomList[0];
         SessionHandler.Instance.VrDataRoomList[0] = tmp;
         SceneListHandler.Instance.SpawnAllSpawnSceneThumbnail();
+        MessageHandler.Instance.ActivePanel("Set as first scene success");
     }
 
     public void DeleteRoomComponentByIndex(int index) {

@@ -67,9 +67,8 @@ public class RegisterHandler : PanelObject
 
     public void RegisterReturnAPI(string rawData, bool isSuccess) {
         if (isSuccess) {
-            ToastMessageHandler.Instance.ActiveToastMessage("Sign up successful, you can now " +
-                "sign in using the email and password you provided earlier", true);
-            StartManager.Instance.OpenLogin();
+            MessageHandler.Instance.ActivePanel("Sign up successful, you can now " +
+                "sign in using the email and password you provided earlier", StartManager.Instance.OpenLogin);
         } else {
             try {
                 Message message = JsonUtility.FromJson<Message>(rawData);

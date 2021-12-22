@@ -33,7 +33,7 @@ public class PublishAPI : MonoBehaviour
         if (string.IsNullOrEmpty(projectData.projectId)) {
             uploadUrl = StaticUrl.serverUrl + "/api/v1/vrcontents";
             hasId = false;
-            ConfirmationHandler.Instance.ActivePanel("Publish new project?\nAll progress will be saved", Publish, publishPopupHandler.ClosePublishProgress);
+            ConfirmationHandler.Instance.ActivePanel("Publish " + SessionHandler.Instance.ProjectData.projectTitle + "?\nAll progress will be saved", Publish, publishPopupHandler.ClosePublishProgress);
         } else {
             uploadUrl = StaticUrl.serverUrl + "/api/v1/vrcontents/" + projectData.projectId;
             hasId = true;

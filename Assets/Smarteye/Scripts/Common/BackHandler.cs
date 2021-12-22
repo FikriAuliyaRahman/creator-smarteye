@@ -22,7 +22,7 @@ public class BackHandler : MonoBehaviour {
 
     private bool UserQuit() {
         if(SessionHandler.Instance.ProjectData.projectTitle.Length > 0) {
-            ConfirmationHandler.Instance.ActivePanel("Are you sure want quit?\nUnsaved project will be lost.", QuitApp, null, false);
+            ConfirmationHandler.Instance.ActivePanel("Are you sure want to quit?\nUnsaved project will be lost.", QuitApp, null, false);
             return false;
         } else {
             return true;

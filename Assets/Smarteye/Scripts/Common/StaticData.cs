@@ -12,4 +12,5 @@ public static class StaticData {
     public static Transform currentButtonHotspotTransform;
     public static Transform currentButtonTransform;
     public static SceneThumbnail currentSceneThumbnail;
+    public static HotspotObj currentHotspotObj;
 }

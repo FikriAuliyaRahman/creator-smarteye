@@ -35,6 +35,10 @@ public class MainManager : MonoBehaviour
     }
 
     public void Logout() {
+        ConfirmationHandler.Instance.ActivePanel("Are you sure want to logout?\nUnsaved project will be lost.", ConfirmLogout);
+    }
+
+    public void ConfirmLogout() {
         SessionHandler.Instance.Logout();
         LoadStartScene();
     }

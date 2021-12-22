@@ -93,6 +93,11 @@ public class ProjectHandler : MonoBehaviour
         }
         string projectPath = inputNewProjectLocation.text + "/" + inputNewProjectTitle.text;
 
+        if (inputNewProjectTitle.text.Any(ch => !char.IsLetterOrDigit(ch))) {
+            ToastMessageHandler.Instance.ActiveToastMessage("Project name cannot contain special character", false);
+            return;
+        }
+
         if (Directory.Exists(projectPath)) {
             ToastMessageHandler.Instance.ActiveToastMessage("Project already exist", false);
             return;

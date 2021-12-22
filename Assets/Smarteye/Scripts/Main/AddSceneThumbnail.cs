@@ -12,6 +12,12 @@ public class AddSceneThumbnail : MonoBehaviour
     [SerializeField]
     private ButtonWithFx button;
     [SerializeField]
+    private GameObject buttonInfo;
+    [SerializeField]
+    private GameEvent OnButtonInfoEnter;
+    [SerializeField]
+    private GameEvent OnButtonInfoExit;
+    [SerializeField]
     private Image picture;
     [SerializeField]
     private Color disableColor;
@@ -27,8 +33,19 @@ public class AddSceneThumbnail : MonoBehaviour
         }
     }
 
+    public void ActiveInfo(bool isActive) {
+        if (isActive) {
+            StaticData.helpIndexCode = 2;
+            StaticData.currentButtonTransform = buttonInfo.transform;
+            OnButtonInfoEnter.Raise();
+        } else {
+            OnButtonInfoExit.Raise();
+        }
+    }
+
     public void EnableButton() {
         button.enabled = true;
+        buttonInfo.SetActive(true);
         stroke.color = enableColor;
         button_Image.color = enableColor;
         picture.color = enableColor;
@@ -36,6 +53,7 @@ public class AddSceneThumbnail : MonoBehaviour
 
     public void DisableButton() {
         button.enabled = false;
+        buttonInfo.SetActive(false);
         stroke.color = disableColor;
         button_Image.color = disableColor;
         picture.color = disableColor;

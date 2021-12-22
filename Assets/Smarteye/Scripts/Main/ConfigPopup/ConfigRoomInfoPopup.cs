@@ -62,6 +62,7 @@ public class ConfigRoomInfoPopup : MonoBehaviour
     public void OnSave() {
         currentRoomInfo.title = input_Title.text;
         currentRoomInfo.info = input_Info.text;
+        StaticData.currentHotspotObj.UpdateTitle(currentRoomInfo.title);
         CloseConfigure();
     }
 }
