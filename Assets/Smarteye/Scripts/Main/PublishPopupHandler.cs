@@ -33,6 +33,12 @@ public class PublishPopupHandler : MonoBehaviour
     [SerializeField]
     private AspectRatioFitter thumbnailRatio;
     [SerializeField]
+    private GameObject buttonInfo;
+    [SerializeField]
+    private GameEvent OnButtonInfoEnter;
+    [SerializeField]
+    private GameEvent OnButtonInfoExit;
+    [SerializeField]
     private List<string> categoryList = new List<string>();
 
     private void Start() {
@@ -79,6 +85,16 @@ public class PublishPopupHandler : MonoBehaviour
         //    SessionHandler.Instance.EditProjectPrivacy("private");
         //}
         EditProjectPrivacyPublic();
+    }
+
+    public void ActiveInfo(bool isActive) {
+        if (isActive) {
+            StaticData.helpIndexCode = 3;
+            StaticData.currentButtonTransform = buttonInfo.transform;
+            OnButtonInfoEnter.Raise();
+        } else {
+            OnButtonInfoExit.Raise();
+        }
     }
 
     private void UpdateThumbnail() {

@@ -10,6 +10,10 @@ public class LoginHandler : PanelObject
     [SerializeField]
     private InputField inputPassword;
     [SerializeField]
+    private Text textNotifUsername;
+    [SerializeField]
+    private Text textNotifPassword;
+    [SerializeField]
     private Image toggleVisiblePass;
     [SerializeField]
     private Sprite visiblePassOn;
@@ -47,6 +51,8 @@ public class LoginHandler : PanelObject
         } else {
             inputUsername.text = "";
         }
+        textNotifUsername.text = "";
+        textNotifPassword.text = "";
     }
 
     public void OnToggleVisible() {
@@ -66,13 +72,26 @@ public class LoginHandler : PanelObject
     }
 
     public void Login() {
+        bool canLogin = true;
+        if(inputUsername.text.Length == 0) {
+            textNotifUsername.text = "Please insert your Username";
+            canLogin = false;
+        } else {
+            textNotifUsername.text = "";
+        }
+        if (inputPassword.text.Length == 0) {
+            textNotifPassword.text = "Please insert your Password";
+            canLogin = false;
+        } else {
+            textNotifPassword.text = "";
+        }
+        if (!canLogin)
+            return;
         ToastMessageHandler.Instance.DeactiveToastMessage();
         WWWForm form = new WWWForm();
         form.AddField("username", inputUsername.text);
         form.AddField("password", inputPassword.text);
         form.AddField("device", "android");
-        print(inputUsername.text);
-        print(inputPassword.text);
         loginAPI.Login(form, LoginReturnAPI);
     }
 

@@ -81,7 +81,7 @@ public class SceneListHandler : MonoBehaviour
         }
         VrDataHandler.Instance.CopyImageFile(pathImageCache);
         VrData.RoomComponent newSceneRoom = new VrData.RoomComponent();
-        newSceneRoom.roomName = "New Room";
+        newSceneRoom.roomName = SetAvailableSceneName("New Room");
         newSceneRoom.roomTexture = Path.GetFileName(VrDataHandler.Instance.GetLastSaveImagePath());
         VrDataHandler.Instance.AddNewScene(newSceneRoom);
         StartCoroutine(SpawnNewSceneThumbnailCoroutine(VrDataHandler.Instance.GetLastSaveImagePath(), newSceneRoom));
@@ -158,5 +158,16 @@ public class SceneListHandler : MonoBehaviour
         currentSceneThumbnail = thumbnail;
         StaticData.currentSceneThumbnail = currentSceneThumbnail;
         OnSelectThumbnail.Raise();
+    }
+
+    private string SetAvailableSceneName(string sceneName) {
+        string availableName = sceneName;
+        int number = 1;
+        List<VrData.RoomComponent> sceneList = SessionHandler.Instance.VrDataRoomList;
+        while (sceneList.Any(res => res.roomName == availableName)) {
+            number += 1;
+            availableName = sceneName + " (" + number.ToString() + ")";
+        }
+        return availableName;
     }
 }

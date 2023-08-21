@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -126,7 +127,7 @@ public class SceneComponentHandler : MonoBehaviour
     }
 
     public void OnUpdateSceneName() {
-        selectedRoom.roomName = inputName.text;
+        selectedRoom.roomName = SetAvailableSceneName(inputName.text);
         currentSceneThumbnail.RefrestTextFooter();
         VrDataHandler.Instance.SetScenarioNameList();
     }
@@ -309,5 +310,17 @@ public class SceneComponentHandler : MonoBehaviour
         } else {
             OnButtonInfoExit.Raise();
         }
+    }
+
+    private string SetAvailableSceneName(string sceneName) {
+        string availableName = sceneName;
+        int number = 1;
+        List<VrData.RoomComponent> sceneList = SessionHandler.Instance.VrDataRoomList;
+        while (sceneList.Any(res => res.roomName == availableName)) {
+            number += 1;
+            availableName = sceneName + " (" + number.ToString() + ")";
+        }
+        inputName.text = availableName;
+        return availableName;
     }
 }
