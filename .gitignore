@@ -14,5 +14,4 @@ Assembly-CSharp-Editor.csproj
 *.csproj
 *.sln
 *.exe
-*.dll
 *.apk
