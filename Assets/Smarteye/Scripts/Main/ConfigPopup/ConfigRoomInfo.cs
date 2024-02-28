@@ -56,9 +56,9 @@ public class ConfigRoomInfo : MonoBehaviour
             int rowAmount = Mathf.CeilToInt(GetMessageRectHeight(textInfo) / textRowHeigth);
             textInfoRect.sizeDelta = new Vector2(textInfoRect.sizeDelta.x, defaultContentRectHeigth * rowAmount);
             if (textInfoRect.sizeDelta.y > 300) {
-                canvasInfoRect.sizeDelta = new Vector2(canvasInfoRect.sizeDelta.x, 300 + 80);
+                canvasInfoRect.sizeDelta = new Vector2(canvasInfoRect.sizeDelta.x, 300 + 160);
             } else {
-                canvasInfoRect.sizeDelta = new Vector2(canvasInfoRect.sizeDelta.x, textInfoRect.sizeDelta.y + 80);
+                canvasInfoRect.sizeDelta = new Vector2(canvasInfoRect.sizeDelta.x, textInfoRect.sizeDelta.y + 160);
             }
         }
     }

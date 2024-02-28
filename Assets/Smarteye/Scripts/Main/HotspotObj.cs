@@ -71,6 +71,8 @@ public class HotspotObj : MonoBehaviour
     public HotspotButton hotspotButton { get; private set; }
     private Color defaultColorHeader;
     private Color defaultColorBody;
+    [SerializeField]
+    private string titleCache;
 
     private void Awake() {
         defaultColorHeader = header.color;
@@ -166,6 +168,7 @@ public class HotspotObj : MonoBehaviour
     }
 
     private void SetAsRoomInfo(VrData.RoomInfo _roomInfo) {
+        roomButton = null;
         roomInfo = _roomInfo;
         type = HotspotType.TextPopup;
         UpdateTitle(roomInfo.title);
@@ -175,6 +178,7 @@ public class HotspotObj : MonoBehaviour
     }
 
     private void SetAsImageSlidePopup(VrData.ImageSlidePopup _imageSlidePopup) {
+        roomButton = null;
         imageSlidePopup = _imageSlidePopup;
         type = HotspotType.ImagePopup;
         UpdateTitle(imageSlidePopup.content.title);
@@ -184,6 +188,7 @@ public class HotspotObj : MonoBehaviour
     }
 
     private void SetAsVideoSlidePopup(VrData.VideoSlidePopup _videoSlidePopup) {
+        roomButton = null;
         videoSlidePopup = _videoSlidePopup;
         type = HotspotType.VideoPopup;
         UpdateTitle(videoSlidePopup.content.title);
@@ -198,9 +203,15 @@ public class HotspotObj : MonoBehaviour
                 title = title.Substring(0, 20) + "...";
             }
             textName.text = title + " (" + GetDataSourceTypes(type) + ")";
+            titleCache = title;
         } else {
             textName.text = GetDataSourceTypes(type);
+            titleCache = textName.text;
         }
+    }
+
+    public string GetDataTitle() {
+        return titleCache;
     }
 
     public void SetFieldRotation(Vector3 rotation) {
@@ -266,6 +277,9 @@ public class HotspotObj : MonoBehaviour
 
     public void OnDropdownClickNavigationEdit() {
         roomButton.roomTargetIndex = dropdownClickNavigation.value;
+        string roomTargetName = SessionHandler.Instance.
+                VrDataRoomList[roomButton.roomTargetIndex].roomName;
+        UpdateTitle(roomTargetName);
     }
 
     public void OnDropdownClickTypeEdit() {
@@ -308,7 +322,7 @@ public class HotspotObj : MonoBehaviour
             default:
             break;
         }
-        hotspotButton.UpdateSprite();
+        hotspotButton.UpdateSprite(textName.text);
     }
 
     private void ClearComponentData(VrData.RoomComponent selectedRoom) {
@@ -359,7 +373,6 @@ public class HotspotObj : MonoBehaviour
         switch (type) {
             case HotspotType.Navigation:
             SceneListHandler.Instance.GetThumbnailByIndex(roomButton.roomTargetIndex).SelectScenario();
-            SceneComponentHandler.Instance.PlayAudioPreview();
             break;
             case HotspotType.TextPopup:
             hotspotButton.OpenRoomInfo(roomInfo);

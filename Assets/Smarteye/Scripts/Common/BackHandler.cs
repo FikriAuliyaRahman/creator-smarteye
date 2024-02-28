@@ -4,6 +4,7 @@ using UnityEngine;
 public class BackHandler : MonoBehaviour {
     public event Action backEvent;
     private GameObject currentPage;
+    public event Action backEventCache;
 
     public static BackHandler Instance { get; private set; }
 
@@ -33,6 +34,14 @@ public class BackHandler : MonoBehaviour {
         if (Input.GetKeyDown(KeyCode.Escape)) {
             Back();
         }
+    }
+
+    public void UpdateBackEventCache() {
+        backEventCache = backEvent;
+    }
+
+    public void SetBackEventWithCache() {
+        backEvent = backEventCache;
     }
 
     public void Back() {

@@ -107,6 +107,7 @@ public class ProjectHandler : MonoBehaviour
         Directory.CreateDirectory(StaticUrl.projectPath);
         Directory.CreateDirectory(StaticUrl.imageFolderPath);
         Directory.CreateDirectory(StaticUrl.audioFolderPath);
+        Directory.CreateDirectory(StaticUrl.imageTutorialFolderPath);
 
         SessionHandler.Instance.CreateNewProjectData(inputNewProjectTitle.text);
 

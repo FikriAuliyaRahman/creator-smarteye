@@ -40,9 +40,9 @@ public class SceneListHandler : MonoBehaviour
         List<VrData.RoomComponent> sceneList = SessionHandler.Instance.VrDataRoomList;
         RemoveUnusedVrRoom(sceneList);
         for (int i = 0; i < sceneList.Count; i++) {
-            string path = Path.Combine(StaticUrl.imageFolderPath, sceneList[i].roomTexture);
+            string path = $"{StaticUrl.projectPath}{sceneList[i].roomTexture}";
             ProcessNotifHandler.Instance.ActivePanel("Initializing " + path);
-            yield return StartCoroutine(VrDataHandler.Instance.SetTextureCachedByPath(path));
+            yield return StartCoroutine(VrDataHandler.Instance.SetTextureCachedByPath(path, sceneList[i].roomTexture));
         }
         SpawnAllSpawnSceneThumbnail();
         SceneComponentHandler.Instance.InitSceneComponent();
@@ -52,7 +52,7 @@ public class SceneListHandler : MonoBehaviour
     private void RemoveUnusedVrRoom(List<VrData.RoomComponent> sceneList) {
         List<VrData.RoomComponent> sceneListToRemove = new List<VrData.RoomComponent>();
         for (int i = 0; i < sceneList.Count; i++) {
-            string path = Path.Combine(StaticUrl.imageFolderPath, sceneList[i].roomTexture);
+            string path = $"{StaticUrl.projectPath}{sceneList[i].roomTexture}";
             if (!File.Exists(path)) {
                 sceneListToRemove.Add(sceneList[i]);
             }
@@ -82,16 +82,18 @@ public class SceneListHandler : MonoBehaviour
         VrDataHandler.Instance.CopyImageFile(pathImageCache);
         VrData.RoomComponent newSceneRoom = new VrData.RoomComponent();
         newSceneRoom.roomName = SetAvailableSceneName("New Room");
-        newSceneRoom.roomTexture = Path.GetFileName(VrDataHandler.Instance.GetLastSaveImagePath());
+        string fileName = Path.GetFileName(VrDataHandler.Instance.GetLastSaveImagePath());
+        newSceneRoom.roomTexture = $"/{StaticUrl.imageFolder}/{fileName}";
         VrDataHandler.Instance.AddNewScene(newSceneRoom);
         StartCoroutine(SpawnNewSceneThumbnailCoroutine(VrDataHandler.Instance.GetLastSaveImagePath(), newSceneRoom));
         VrDataHandler.Instance.SetScenarioNameList();
     }
 
     public void SetDuplicateScene(VrData.RoomComponent originalRoom) {
-        VrDataHandler.Instance.CopyImageFile(Path.Combine(StaticUrl.imageFolderPath, originalRoom.roomTexture));
+        VrDataHandler.Instance.CopyImageFile($"{StaticUrl.projectPath}{originalRoom.roomTexture}");
         VrData.RoomComponent newSceneRoom = new VrData.RoomComponent(originalRoom);
-        newSceneRoom.roomTexture = Path.GetFileName(VrDataHandler.Instance.GetLastSaveImagePath());
+        string fileName = Path.GetFileName(VrDataHandler.Instance.GetLastSaveImagePath());
+        newSceneRoom.roomTexture = $"/{StaticUrl.imageFolder}/{fileName}";
         VrDataHandler.Instance.AddNewScene(newSceneRoom);
         StartCoroutine(SpawnNewSceneThumbnailCoroutine(VrDataHandler.Instance.GetLastSaveImagePath(), newSceneRoom));
         VrDataHandler.Instance.SetScenarioNameList();
@@ -99,7 +101,7 @@ public class SceneListHandler : MonoBehaviour
 
     private IEnumerator SpawnNewSceneThumbnailCoroutine(string path, VrData.RoomComponent sceneRoom) {
         ToastMessageHandler.Instance.ActiveToastMessage("processing " + path);
-        yield return StartCoroutine(VrDataHandler.Instance.SetTextureCachedByPath(path));
+        yield return StartCoroutine(VrDataHandler.Instance.SetTextureCachedByPath(path, sceneRoom.roomTexture));
         ToastMessageHandler.Instance.ActiveToastMessageWithTime("processing " + path + " done", 2f);
         SpawnSceneThumbnail(sceneRoom, true);
         SceneComponentHandler.Instance.RefreshScenePanel();
@@ -151,8 +153,6 @@ public class SceneListHandler : MonoBehaviour
     }
 
     public void SelectThumbnail(SceneThumbnail thumbnail) {
-        if (currentSceneThumbnail == thumbnail)
-            return;
         if (currentSceneThumbnail != null)
             currentSceneThumbnail.DeselectScenario();
         currentSceneThumbnail = thumbnail;

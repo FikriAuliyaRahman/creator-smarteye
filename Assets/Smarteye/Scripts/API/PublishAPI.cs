@@ -56,21 +56,26 @@ public class PublishAPI : MonoBehaviour
         SessionHandler.Instance.SetImageSlideData();
         SessionHandler.Instance.WriteVrData();
         List<string> imagesPath = new List<string>();
+        List<string> popupPath = new List<string>();
+        List<string> tutorialPath = new List<string>();
         if (!string.IsNullOrEmpty(vrData.mapTexture)) {
             imagesPath.Add(vrData.mapTexture);
         }
         for (int i = 0; i < vrData.roomList.Count; i++) {
-            string imageUrl = "/" + vrData.roomList[i].roomTexture;
-            imagesPath.Add(imageUrl);
+            imagesPath.Add(vrData.roomList[i].roomTexture);
             List<VrData.ImageSlidePopup> imageSlidePopupList = vrData.roomList[i].imageSlidePopup;
             for (int j = 0; j < imageSlidePopupList.Count; j++) {
                 List<VrData.ImageSlide> imageSlideContentList = imageSlidePopupList[j].content.slides;
                 for (int k = 0; k < imageSlideContentList.Count; k++) {
                     string imageSlideUrl = imageSlideContentList[k].imgUrl;
-                    imagesPath.Add(imageSlideUrl);
+                    popupPath.Add(imageSlideUrl);
                 }
             }
         }
+        for (int i = 0; i < vrData.tutorial.tutorialSlidePopup.Count; i++) {
+            tutorialPath.Add(vrData.tutorial.tutorialSlidePopup[i].textureUrl);
+        }
+
         List<string> audiosPath = new List<string>();
         if (!string.IsNullOrEmpty(vrData.bgm) &&
             !audiosPath.Any(item => item == vrData.bgm)) {
@@ -99,16 +104,49 @@ public class PublishAPI : MonoBehaviour
         form.AddField("description", projectData.description);
         form.AddField("passcode", "TEST");
 
-        //Images
+        //360 Images/Videos
         UnityWebRequest[] imageFiles = new UnityWebRequest[imagesPath.Count];
         for (int i = 0; i < imageFiles.Length; i++) {
-            imageFiles[i] = UnityWebRequest.Get(StaticUrl.imageFolderPath + imagesPath[i]);
-            AsyncOperation request = imageFiles[i].SendWebRequest();
-            while (!request.isDone) {
-                yield return null;
+            string url = StaticUrl.projectPath + imagesPath[i];
+            if (File.Exists(url)) {
+                imageFiles[i] = UnityWebRequest.Get(url);
+                AsyncOperation request = imageFiles[i].SendWebRequest();
+                while (!request.isDone) {
+                    yield return null;
+                }
+                print("Uploading " + imagesPath[i]);
+                form.AddBinaryData("images", imageFiles[i].downloadHandler.data, Path.GetFileName(imagesPath[i]));
             }
-            form.AddBinaryData("images", imageFiles[i].downloadHandler.data, imagesPath[i]);
-            print(imagesPath[i]);
+        }
+
+        //Popup
+        UnityWebRequest[] popupFiles = new UnityWebRequest[popupPath.Count];
+        for (int i = 0; i < popupFiles.Length; i++) {
+            string url = StaticUrl.projectPath + popupPath[i];
+            if (File.Exists(url)) {
+                popupFiles[i] = UnityWebRequest.Get(url);
+                AsyncOperation request = popupFiles[i].SendWebRequest();
+                while (!request.isDone) {
+                    yield return null;
+                }
+                print("Uploading " + popupPath[i]);
+                form.AddBinaryData("popups", popupFiles[i].downloadHandler.data, Path.GetFileName(popupPath[i]));
+            }
+        }
+
+        //Tutorial
+        UnityWebRequest[] tutorialFiles = new UnityWebRequest[tutorialPath.Count];
+        for (int i = 0; i < tutorialFiles.Length; i++) {
+            string url = StaticUrl.projectPath + tutorialPath[i];
+            if (File.Exists(url)) {
+                tutorialFiles[i] = UnityWebRequest.Get(url);
+                AsyncOperation request = tutorialFiles[i].SendWebRequest();
+                while (!request.isDone) {
+                    yield return null;
+                }
+                print("Uploading " + tutorialPath[i]);
+                form.AddBinaryData("tutorials", tutorialFiles[i].downloadHandler.data, Path.GetFileName(tutorialPath[i]));
+            }
         }
 
         //VR Data Json

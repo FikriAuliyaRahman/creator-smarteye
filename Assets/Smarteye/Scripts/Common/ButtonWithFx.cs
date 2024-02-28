@@ -12,12 +12,14 @@ public class ButtonWithFx : Button
         if (!interactable)
             return;
         AudioHandler.Instance.PlayButtonDown();
+        base.OnPointerDown(eventData);
     }
 
     public override void OnPointerUp(PointerEventData eventData) {
         if (!interactable)
             return;
         AudioHandler.Instance.PlayButtonUp();
+        base.OnPointerUp(eventData);
     }
 
     public override void OnPointerEnter(PointerEventData eventData) {

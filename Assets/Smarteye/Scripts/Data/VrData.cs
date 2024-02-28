@@ -8,6 +8,7 @@ public class VrData : ScriptableObject {
     public string bgm;
     public string mapTexture;
     public List<RoomComponent> roomList = new List<RoomComponent>();
+    public Tutorial tutorial;
 
     [Serializable]
     public class RoomComponent {
@@ -17,6 +18,8 @@ public class VrData : ScriptableObject {
         public List<RoomAudio> roomAudio = new List<RoomAudio>();
         public Vector3 roomRotation;
         public Vector2 roomMapPosition;
+        public string roomMapTexture;
+        public float compassNorth;
         public List<RoomButton> roomButton = new List<RoomButton>();
         public List<RoomInfo> roomInfo = new List<RoomInfo>();
         public List<ImageSlidePopup> imageSlidePopup = new List<ImageSlidePopup>();
@@ -29,6 +32,7 @@ public class VrData : ScriptableObject {
             roomAudio = room.roomAudio;
             roomRotation = room.roomRotation;
             roomMapPosition = room.roomMapPosition;
+            roomMapTexture = room.roomMapTexture;
             for (int i = 0; i < room.roomButton.Count; i++) {
                 roomButton.Add(room.roomButton[i]);
             }
@@ -161,6 +165,19 @@ public class VrData : ScriptableObject {
     }
 
     [Serializable]
+    public class Tutorial {
+        public bool isEnable;
+        public List<TutorialSlide> tutorialSlidePopup = new List<TutorialSlide>();
+    }
+
+    [Serializable]
+    public class TutorialSlide {
+        public string title;
+        public string description;
+        public string textureUrl;
+    }
+
+    [Serializable]
     public class VideoId {
         public string url;
     }
@@ -170,6 +187,7 @@ public class VrData : ScriptableObject {
         bgm = "";
         mapTexture = "";
         roomList = new List<RoomComponent>();
+        tutorial = new Tutorial();
     }
 }
 

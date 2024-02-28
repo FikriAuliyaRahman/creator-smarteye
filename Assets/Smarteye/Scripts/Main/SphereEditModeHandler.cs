@@ -44,7 +44,7 @@ public class SphereEditModeHandler : MonoBehaviour
         VrVideoHandler.Instance.StopVid();
         if (Path.GetExtension(currentRoomComponent.roomTexture) == ".mp4") {
             sphereRend.material.mainTexture = defaultTex;
-            string videoUrl = Path.Combine(StaticUrl.imageFolderPath, currentRoomComponent.roomTexture);
+            string videoUrl = $"{StaticUrl.projectPath}{currentRoomComponent.roomTexture}";
             VrVideoHandler.Instance.PlayVid(videoUrl);
         } else {
             //sphereRend.material.mainTexture = VrDataHandler.Instance.GetTextureByFileName(currentRoomComponent.roomTexture);
@@ -55,7 +55,7 @@ public class SphereEditModeHandler : MonoBehaviour
     private IEnumerator Load360Texture() {
         ProcessNotifHandler.Instance.ActivePanel("Load scene " + currentRoomComponent.roomName);
         yield return new WaitForEndOfFrame();
-        string path = Path.Combine(StaticUrl.imageFolderPath, currentRoomComponent.roomTexture);
+        string path = $"{StaticUrl.projectPath}{currentRoomComponent.roomTexture}";
         Texture2D tex = new Texture2D(4, 4, TextureFormat.ARGB32, false);
         byte[] fileData;
         fileData = File.ReadAllBytes(path);

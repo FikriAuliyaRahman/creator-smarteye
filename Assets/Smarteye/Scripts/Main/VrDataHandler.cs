@@ -61,8 +61,29 @@ public class VrDataHandler : MonoBehaviour {
         VrData.RoomComponent tmp = SessionHandler.Instance.VrDataRoomList[index];
         SessionHandler.Instance.VrDataRoomList[index] = SessionHandler.Instance.VrDataRoomList[0];
         SessionHandler.Instance.VrDataRoomList[0] = tmp;
+        RefreshAllRoomTargetWhenSelectNewFirstScene(index);
+        SetScenarioNameList();
         SceneListHandler.Instance.SpawnAllSpawnSceneThumbnail();
+        SceneThumbnail thumbnail = SceneListHandler.Instance.GetThumbnailByVrRoom(tmp);
+        thumbnail.SelectScenario();
         MessageHandler.Instance.ActivePanel("Set as first scene success");
+    }
+
+    public void SetOrderScenario(int currentIndex, int newIndex)
+    {
+        VrData.RoomComponent tmp = SceneListHandler.Instance.GetCurrentVrRoom();
+        SessionHandler.Instance.VrDataRoomList.RemoveAt(currentIndex);
+        SessionHandler.Instance.VrDataRoomList.Insert(newIndex, tmp);
+        RefreshAllRoomTargetWhenSelectNewOrderScene(currentIndex, newIndex);
+        SetScenarioNameList();
+        SceneListHandler.Instance.SpawnAllSpawnSceneThumbnail();
+        SceneThumbnail thumbnail = SceneListHandler.Instance.GetThumbnailByVrRoom(tmp);
+        thumbnail.SelectScenario();
+        MessageHandler.Instance.ActivePanel($"Set scene order to {newIndex + 1} success");
+    }
+
+    public bool IsCurrentSceneFirstScenario() {
+        return SessionHandler.Instance.VrDataRoomList[0] == StaticData.currentSceneThumbnail.GetVrRoom();
     }
 
     public void DeleteRoomComponentByIndex(int index) {
@@ -84,7 +105,7 @@ public class VrDataHandler : MonoBehaviour {
         //Destroy(textureCached.tex);
         Destroy(textureCached.thumbnail);
         textureCachedList.Remove(textureCached);
-        File.Delete(Path.Combine(StaticUrl.imageFolderPath, fileName));
+        File.Delete($"{StaticUrl.projectPath}{fileName}");
     }
 
     public void RefreshAllRoomTargetWhenDelete(int index) {
@@ -96,6 +117,45 @@ public class VrDataHandler : MonoBehaviour {
                 } else if (roomButton.roomTargetIndex > index) {
                     roomButton.roomTargetIndex -= 1;
                 }
+            }
+        }
+    }
+
+    public void RefreshAllRoomTargetWhenSelectNewFirstScene(int index)
+    {
+        for (int i = 0; i < SessionHandler.Instance.VrDataRoomList.Count; i++)
+        {
+            for (int j = 0; j < SessionHandler.Instance.VrDataRoomList[i].roomButton.Count; j++)
+            {
+                VrData.RoomButton roomButton = SessionHandler.Instance.VrDataRoomList[i].roomButton[j];
+                if (roomButton.roomTargetIndex == 0)
+                {
+                    roomButton.roomTargetIndex = index;
+                }
+                else if (roomButton.roomTargetIndex == index)
+                {
+                    roomButton.roomTargetIndex = 0;
+                }
+            }
+        }
+    }
+
+    public void RefreshAllRoomTargetWhenSelectNewOrderScene(int currentIndex, int newIndex)
+    {
+        List<int> cacheNewInt = new List<int>();
+        for (int i = 0; i < SessionHandler.Instance.VrDataRoomList.Count; i++)
+        {
+            cacheNewInt.Add(i);
+        }
+        int cacheIndex = cacheNewInt[currentIndex];
+        cacheNewInt.RemoveAt(currentIndex);
+        cacheNewInt.Insert(newIndex, cacheIndex);
+        for (int i = 0; i < SessionHandler.Instance.VrDataRoomList.Count; i++)
+        {
+            for (int j = 0; j < SessionHandler.Instance.VrDataRoomList[i].roomButton.Count; j++)
+            {
+                VrData.RoomButton roomButton = SessionHandler.Instance.VrDataRoomList[i].roomButton[j];
+                roomButton.roomTargetIndex = cacheNewInt.IndexOf(roomButton.roomTargetIndex);
             }
         }
     }
@@ -122,7 +182,7 @@ public class VrDataHandler : MonoBehaviour {
         return lastSaveImagePath;
     }
 
-    public IEnumerator SetTextureCachedByPath(string path) {
+    public IEnumerator SetTextureCachedByPath(string path, string textureUrl) {
         if (!File.Exists(path)) {
             Debug.LogWarning("File path didn't exist : " + path);
             yield break;
@@ -133,7 +193,7 @@ public class VrDataHandler : MonoBehaviour {
         }
         TextureCached newTextureCached = new TextureCached();
         newTextureCached.path = path;
-        newTextureCached.fileName = Path.GetFileName(path);
+        newTextureCached.fileName = textureUrl;
         tex = new Texture2D(4, 4, TextureFormat.ARGB32, false);
         byte[] fileData;
         fileData = File.ReadAllBytes(path);
@@ -181,7 +241,7 @@ public class VrDataHandler : MonoBehaviour {
         }
         TextureCached textureCached = textureCachedList.Find(data => data.fileName == fileName);
         if (textureCached == null) {
-            string localFilePath = Path.Combine(StaticUrl.imageFolderPath, fileName);
+            string localFilePath = $"{StaticUrl.projectPath}{fileName}";
             File.Delete(localFilePath);
             File.Copy(newFilePath, localFilePath, true);
             SphereEditModeHandler.Instance.SetSphereTexture();
@@ -191,6 +251,22 @@ public class VrDataHandler : MonoBehaviour {
             File.Copy(newFilePath, textureCached.path, true);
             StartCoroutine(ReplaceTextureCachedByPath(textureCached));
         }
+    }
+
+    public void AddImageMapFile(string newFilePath)
+    {
+        FileInfo fileInfo = new FileInfo(newFilePath);
+        if (fileInfo.Length > 5000000)
+        {
+            MessageHandler.Instance.ActivePanel("Max file size is 5MB");
+            return;
+        }
+        string newFileName = Path.GetFileName(newFilePath);
+        SceneListHandler.Instance.GetCurrentVrRoom().roomMapTexture = $"/{StaticUrl.imageMapFolder}/{newFileName}";
+        string fileName = SceneListHandler.Instance.GetCurrentVrRoom().roomMapTexture;
+        string localFilePath = $"{StaticUrl.projectPath}{fileName}";
+        File.Copy(newFilePath, localFilePath, true);
+        SceneComponentHandler.Instance.OnUpdateMapImage();
     }
 
     private IEnumerator ReplaceTextureCachedByPath(TextureCached textureCached) {

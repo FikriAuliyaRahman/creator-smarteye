@@ -34,6 +34,18 @@ public class HotspotButton : MonoBehaviour
     [SerializeField]
     private Sprite img4;
     [SerializeField]
+    private Text titleToolTip;
+    [SerializeField]
+    private Text descToolTip;
+    [SerializeField]
+    private Animator buttonAnimator;
+    [SerializeField]
+    private Animator tooltipAnimator;
+    [SerializeField]
+    private GameObject buttonShiningImage;
+    [SerializeField]
+    private GameObject extraIcon;
+    [SerializeField]
     private bool isPreview;
 
     private void OnEnable() {
@@ -60,27 +72,48 @@ public class HotspotButton : MonoBehaviour
 
     public void InitObj(HotspotObj _hotspotObj) {
         hotspotObj = _hotspotObj;
-        UpdateSprite();
+        UpdateSprite(hotspotObj.GetDataTitle());
         UpdateRotation();
     }
 
-    public void UpdateSprite() {
+    public void OnRefreshContent() {
+        titleToolTip.text = $"{hotspotObj.GetDataTitle()}";
+    }
+
+    public void UpdateSprite(string title) {
         switch (hotspotObj.GetHotspotType()) {
             case HotspotType.Navigation:
             image.sprite = img1;
+            descToolTip.text = $"Click to move here";
+            buttonShiningImage.SetActive(false);
+            extraIcon.SetActive(true);
+            buttonAnimator.SetLayerWeight(1, 1);
             break;
             case HotspotType.TextPopup:
             image.sprite = img2;
+            descToolTip.text = $"Click to open";
+            buttonShiningImage.SetActive(true);
+            extraIcon.SetActive(false);
+            buttonAnimator.SetLayerWeight(1, 0);
             break;
             case HotspotType.ImagePopup:
             image.sprite = img3;
+            descToolTip.text = $"Click to open";
+            buttonShiningImage.SetActive(true);
+            extraIcon.SetActive(false);
+            buttonAnimator.SetLayerWeight(1, 0);
             break;
             case HotspotType.VideoPopup:
             image.sprite = img4;
+            descToolTip.text = $"Click to open";
+            buttonShiningImage.SetActive(true);
+            extraIcon.SetActive(false);
+            buttonAnimator.SetLayerWeight(1, 0);
             break;
             default:
             break;
         }
+        titleToolTip.text = $"{title}";
     }
 
     public void UpdateRotation() {
@@ -89,6 +122,7 @@ public class HotspotButton : MonoBehaviour
 
     public void OnSelectHotspotButton() {
         if (isPreview) {
+            tooltipAnimator.SetTrigger("EaseOut");
             hotspotObj.InteractHotspot(this);
         } else {
             hotspotObj.SelectHotspot();
@@ -124,6 +158,22 @@ public class HotspotButton : MonoBehaviour
     public void ClosePopUp(GameObject popup) {
         popup.SetActive(false);
         canvasButton.SetActive(true);
+        switch (hotspotObj.GetHotspotType()) {
+            case HotspotType.Navigation:
+            buttonAnimator.SetLayerWeight(1, 1);
+            break;
+            case HotspotType.TextPopup:
+            buttonAnimator.SetLayerWeight(1, 0);
+            break;
+            case HotspotType.ImagePopup:
+            buttonAnimator.SetLayerWeight(1, 0);
+            break;
+            case HotspotType.VideoPopup:
+            buttonAnimator.SetLayerWeight(1, 0);
+            break;
+            default:
+            break;
+        }
     }
 
     public void OnButtonStartDrag() {

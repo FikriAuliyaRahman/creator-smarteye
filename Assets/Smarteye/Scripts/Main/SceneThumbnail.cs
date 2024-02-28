@@ -32,7 +32,7 @@ public class SceneThumbnail : MonoBehaviour
 
     private IEnumerator GetVideoThumbnail() {
         string thumbnailUrl = Path.Combine(StaticUrl.imageFolderPath, "temp.jpg");
-        string videoUrl = Path.Combine(StaticUrl.imageFolderPath, sceneRoomComponent.roomTexture);
+        string videoUrl = $"{StaticUrl.projectPath}{sceneRoomComponent.roomTexture}";
         FFMpegConverter ffMpeg = new FFMpegConverter();
         ffMpeg.GetVideoThumbnail(videoUrl, thumbnailUrl);
         while (!File.Exists(thumbnailUrl)) {

@@ -16,9 +16,11 @@ public class MainHandler : PanelObject {
     [SerializeField]
     private Text text_EditModeHeader;
     [SerializeField]
-    private ComponentTab sceneComponentTab;
+    private ComponentTab editorComponentTab;
     [SerializeField]
-    private ComponentTab hotspotComponentTab;
+    private ButtonWithFx buttonEditorScene;
+    [SerializeField]
+    private ComponentTab tutorialComponentTab;
     private ComponentTab currentComponentTab;
     [SerializeField]
     private GameEvent OnActiveMain;
@@ -36,8 +38,8 @@ public class MainHandler : PanelObject {
     }
 
     public void DeselectAllTab() {
-        sceneComponentTab.OnDeselect();
-        hotspotComponentTab.OnDeselect();
+        editorComponentTab.OnDeselect();
+        tutorialComponentTab.OnDeselect();
     }
 
     public void InitHandler() {
@@ -52,14 +54,14 @@ public class MainHandler : PanelObject {
         BackHandler.Instance.AssignBackEvent(null);
     }
 
-    public void OpenSceneComponent() {
+    public void OpenEditorComponent() {
         if (string.IsNullOrEmpty(SessionHandler.Instance.ProjectDataName)) return;
-        SetCurrentComponentTab(sceneComponentTab);
+        SetCurrentComponentTab(editorComponentTab);
     }
 
-    public void OpenHotspotComponent() {
+    public void OpenTutorialComponent() {
         if (string.IsNullOrEmpty(SessionHandler.Instance.ProjectDataName)) return;
-        SetCurrentComponentTab(hotspotComponentTab);
+        SetCurrentComponentTab(tutorialComponentTab);
     }
 
     private void SetCurrentComponentTab(ComponentTab tab) {
@@ -86,8 +88,9 @@ public class MainHandler : PanelObject {
             content_Edit[i].SetActive(true);
         }
         SetHeaderTitleWithProjectName();
-        OpenSceneComponent();
+        OpenEditorComponent();
         ProjectHandler.Instance.InitHandler();
+        buttonEditorScene.onClick.Invoke();
         OnEditPanel.Raise();
     }
 

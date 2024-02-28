@@ -24,7 +24,8 @@ public class VideoAPI : MonoBehaviour
 
     private IEnumerator PlayCoroutine(VrData.VideoSlide videoSlide, Action<VrData.VideoSlide, string, bool> eventDone = null) {
         bool isSuccess = false;
-        string url = "http://13.250.97.75/v1/video/?url=" + videoSlide.videoURL;
+        //string url = "https://13.250.97.75/v1/video/?url=" + videoSlide.videoURL;
+        string url = "https://api.metanesia.id/api/v1/video/?url=" + videoSlide.videoURL;
         using (UnityWebRequest webRequest = UnityWebRequest.Get(url)) {
             yield return webRequest.SendWebRequest();
             string result = webRequest.downloadHandler.text;

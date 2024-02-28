@@ -75,7 +75,14 @@ public class ConfigImagePopup : MonoBehaviour {
         }
         currentIndex = index;
         input_Caption.text = imageSlidePopupCache.content.slides[currentIndex].caption;
-        input_ImageUrl.text = Path.GetFileName(imageSlidePopupCache.content.slides[currentIndex].imgUrl);
+
+        string imageUrl = $"{StaticUrl.projectPath}{imageSlidePopupCache.content.slides[currentIndex].imgUrl}";
+        if (imageUrl.Length > 30) {
+            imageUrl = "..." + imageUrl.Substring(imageUrl.Length - 25);
+        }
+
+        input_ImageUrl.text = imageUrl;
+
         configureImage.SelectSlide(currentIndex);
         slideNumberList[currentIndex].Select();
     }
@@ -93,7 +100,7 @@ public class ConfigImagePopup : MonoBehaviour {
 
 
     public void AddImage() {
-        FileManager.Instance.OpenFile(FileType.image_video, AddImageDone);
+        FileManager.Instance.OpenFile(FileType.image, AddImageDone);
     }
 
     public void AddImageDone(string url) {
@@ -103,8 +110,14 @@ public class ConfigImagePopup : MonoBehaviour {
             return;
         }
         imageSlidePopupCache.content.slides[currentIndex].imgUrl = url;
-        string urlWithoutSpace = url.Replace(" ", "");
-        input_ImageUrl.text = Path.GetFileName(urlWithoutSpace);
+
+        string imageUrl = $"{StaticUrl.projectPath}{imageSlidePopupCache.content.slides[currentIndex].imgUrl}";
+        if (imageUrl.Length > 30) {
+            imageUrl = "..." + imageUrl.Substring(imageUrl.Length - 25);
+        }
+
+        input_ImageUrl.text = imageUrl;
+
         configureImage.UpdateImageUrl();
     }
 

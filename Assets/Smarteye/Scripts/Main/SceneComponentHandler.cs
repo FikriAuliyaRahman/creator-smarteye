@@ -16,13 +16,23 @@ public class SceneComponentHandler : MonoBehaviour
     [SerializeField]
     private InputField inputDescription;
     [SerializeField]
+    private InputField inputImageMapUrl;
+    [SerializeField]
     private InputField inputViewPointY;
+    [SerializeField]
+    private InputField inputOrder;
 
     [Header("Audio Component")]
     [SerializeField]
     private ObjectPool audioComponentPool;
     [SerializeField]
     private Transform audioComponentContent;
+
+    [Header("Map")]
+    [SerializeField]
+    private AspectRatioFitter mapAspectRatioFitter;
+    [SerializeField]
+    private RawImage mapRawImage;
 
     [Header ("Other")]
     [SerializeField]
@@ -66,6 +76,7 @@ public class SceneComponentHandler : MonoBehaviour
     public void OnPreview() {
         isPreview = true;
         PlayAudioPreview();
+        SetMap();
     }
 
     public void OnMain() {
@@ -78,6 +89,9 @@ public class SceneComponentHandler : MonoBehaviour
         selectedRoom = currentSceneThumbnail.GetVrRoom();
         if (!isPreview) {
             playerTransform.rotation = Quaternion.identity;
+        } else {
+            PlayAudioPreview();
+            SetMap();
         }
         SetInput();
     }
@@ -106,24 +120,56 @@ public class SceneComponentHandler : MonoBehaviour
     }
 
     private void SetInput() {
-        string imageUrl = Path.Combine(StaticUrl.imageFolderPath, selectedRoom.roomTexture);
-        if (imageUrl.Length > 30) {
-            imageUrl = "..." + imageUrl.Substring(imageUrl.Length - 25);
+        if (string.IsNullOrEmpty(selectedRoom.roomTexture))
+        {
+            inputImageUrl.text = "";
         }
-        inputImageUrl.text = imageUrl;
-        inputName.text = selectedRoom.roomName;
-        inputDescription.text = selectedRoom.roomDescription;
+        else
+        {
+            string imageUrl = $"{StaticUrl.projectPath}{selectedRoom.roomTexture}";
+            if (imageUrl.Length > 30)
+            {
+                imageUrl = "..." + imageUrl.Substring(imageUrl.Length - 25);
+            }
+            inputImageUrl.text = imageUrl;
+        }
+
+        if (string.IsNullOrEmpty(selectedRoom.roomMapTexture))
+        {
+            inputImageMapUrl.text = "";
+        } else
+        {
+            string imageMapUrl = $"{StaticUrl.projectPath}{selectedRoom.roomMapTexture}";
+            if (imageMapUrl.Length > 30)
+            {
+                imageMapUrl = "..." + imageMapUrl.Substring(imageMapUrl.Length - 25);
+            }
+            inputImageMapUrl.text = imageMapUrl;
+        }
+
         inputViewPointY.text = selectedRoom.roomRotation.y.ToString();
+        int currentSceneOrder = VrDataHandler.Instance.GetIndexByVRRoom(selectedRoom) + 1;
+        inputOrder.text = currentSceneOrder.ToString();
         SetAudioComponent();
     }
 
     public void OnUpdateReplaceImage() {
-        string imageUrl = Path.Combine(StaticUrl.imageFolderPath, selectedRoom.roomTexture);
+        string imageUrl = $"{StaticUrl.projectPath}{selectedRoom.roomTexture}";
         if (imageUrl.Length > 30) {
             imageUrl = "..." + imageUrl.Substring(imageUrl.Length - 25);
         }
         inputImageUrl.text = imageUrl;
         currentSceneThumbnail.RefrestThumbnail();
+    }
+
+    public void OnUpdateMapImage()
+    {
+        string imageMapUrl = $"{StaticUrl.projectPath}{selectedRoom.roomMapTexture}";
+        if (imageMapUrl.Length > 30)
+        {
+            imageMapUrl = "..." + imageMapUrl.Substring(imageMapUrl.Length - 25);
+        }
+        inputImageMapUrl.text = imageMapUrl;
     }
 
     public void OnUpdateSceneName() {
@@ -174,6 +220,32 @@ public class SceneComponentHandler : MonoBehaviour
         VrDataHandler.Instance.SetAsFirstScenario(VrDataHandler.Instance.GetIndexByVRRoom(selectedRoom));
     }
 
+    public void ConfirmSceneOrder()
+    {
+        int newInput = int.Parse(inputOrder.text) - 1;
+        if (newInput <= SessionHandler.Instance.VrDataRoomList.Count && newInput >= 0)
+        {
+            ConfirmationHandler.Instance.ActivePanel($"Set scene order to {newInput + 1}?", delegate { SceneSetOrder(newInput); });
+        } else
+        {
+            int currentSceneOrder = VrDataHandler.Instance.GetIndexByVRRoom(selectedRoom) + 1;
+            inputOrder.text = currentSceneOrder.ToString();
+            if(newInput < 0)
+            {
+                MessageHandler.Instance.ActivePanel($"Order number must above 0");
+            }
+            else
+            {
+                MessageHandler.Instance.ActivePanel($"Order number must below total scenes count");
+            }
+        }
+    }
+
+    private void SceneSetOrder(int newIndex)
+    {
+        VrDataHandler.Instance.SetOrderScenario(VrDataHandler.Instance.GetIndexByVRRoom(selectedRoom), newIndex);
+    }
+
     public void ConfirmSceneDelete() {
         ConfirmationHandler.Instance.ActivePanel("Delete scene " + selectedRoom.roomName +
             "?\nThis project will be auto saved", SceneDelete, null, false);
@@ -198,8 +270,20 @@ public class SceneComponentHandler : MonoBehaviour
     }
 
     private void OpenSceneEditPicture() {
-        string imageFolderUrl = Path.GetDirectoryName(Path.Combine(StaticUrl.imageFolderPath, selectedRoom.roomTexture));
+        string imageFolderUrl = Path.GetDirectoryName($"{StaticUrl.projectPath}{selectedRoom.roomTexture}");
         FileManager.Instance.OpenFile(FileType.image_video, VrDataHandler.Instance.ReplaceImageFile, imageFolderUrl);
+    }
+
+    public void ConfirmSceneEditMap()
+    {
+        ConfirmationHandler.Instance.ActivePanel("Update the map of scene " + selectedRoom.roomName +
+            "?", OpenSceneEditMap);
+    }
+
+    private void OpenSceneEditMap()
+    {
+        string imageFolderUrl = Path.GetDirectoryName($"{StaticUrl.projectPath}{selectedRoom.roomMapTexture}");
+        FileManager.Instance.OpenFile(FileType.image_video, VrDataHandler.Instance.AddImageMapFile, imageFolderUrl);
     }
 
     public void AddAudio() {
@@ -242,6 +326,25 @@ public class SceneComponentHandler : MonoBehaviour
             audioSourceList[i].volume = selectedRoom.roomAudio[i].volume / 100f;
             audioSourceList[i].loop = selectedRoom.roomAudio[i].isLoop;
             audioSourceList[i].Play();
+        }
+    }
+
+    public void SetMap()
+    {
+        string imageMapUrl = $"{selectedRoom.roomMapTexture}";
+        if (string.IsNullOrEmpty(imageMapUrl))
+        {
+            mapRawImage.transform.parent.gameObject.SetActive(false);
+        } else
+        {
+            mapRawImage.transform.parent.gameObject.SetActive(true);
+            string localFilePath = $"{StaticUrl.projectPath}{imageMapUrl}";
+            byte[] fileData;
+            Texture2D tex = new Texture2D(4, 4, TextureFormat.ARGB32, false);
+            fileData = File.ReadAllBytes(localFilePath);
+            tex.LoadImage(fileData);
+            mapRawImage.texture = tex;
+            mapAspectRatioFitter.aspectRatio = (float)tex.width / (float)tex.height;
         }
     }
 

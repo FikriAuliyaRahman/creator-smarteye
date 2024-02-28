@@ -16,3 +16,6 @@ MonoBehaviour:
   bgm: 
   mapTexture: 
   roomList: []
+  tutorial:
+    isEnable: 0
+    tutorialSlidePopup: []

@@ -13,17 +13,9 @@ MonoBehaviour:
   m_Name: setting_data
   m_EditorClassIdentifier: 
   rememberMe: 0
-  userLastLogin: smarteye
+  userLastLogin: 
   currentUserData:
-    user: smarteye@gmail.com
-    name: smarteye
-    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjVkYjZiMWZiM2NkN2NmNzNkNGI0ODMzYiIsImVtYWlsIjoic21hcnRleWVAZ21haWwuY29tIiwidXNlcm5hbWUiOiJzbWFydGV5ZSIsImlhdCI6MTYyNjI0NzcwN30.K5lk7Um_8iPKAeSnwRLhXfZrTbDadnCva4s1akJHsII
-  recentProjectList:
-  - projectName: def
-    projectPath: C:\Users\Smarteye\Documents\Smarteye VR Creator\def
-  - projectName: Ulu Watu
-    projectPath: C:\Users\Smarteye\Documents\Smarteye VR Creator\Ulu Watu
-  - projectName: Asdd sss
-    projectPath: C:\Users\Smarteye\Documents\Smarteye VR Creator\Asdd sss
-  - projectName: Project 1
-    projectPath: C:\Users\Smarteye\Documents\Smarteye VR Creator\Project 1
+    user: 
+    name: 
+    token: 
+  recentProjectList: []

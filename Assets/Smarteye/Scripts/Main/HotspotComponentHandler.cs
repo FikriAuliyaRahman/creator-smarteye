@@ -92,7 +92,7 @@ public class HotspotComponentHandler : MonoBehaviour {
         gT.localScale = Vector3.one;
         gT.SetAsLastSibling();
         HotspotObj hotspotObj = gT.GetComponent<HotspotObj>();
-        hotspotObj.InitObj(roomButton, true);
+        hotspotObj.InitObj(roomButton, false);
         if (isSelect) {
             hotspotObj.SelectHotspot();
         } else {

@@ -75,7 +75,7 @@ public class TextureScale {
             }
         }
 
-        thumbnail.Resize(newWidth, newHeight);
+        thumbnail.Reinitialize(newWidth, newHeight);
         thumbnail.SetPixels(newColors);
         thumbnail.Apply();
 
