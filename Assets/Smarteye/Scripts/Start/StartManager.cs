@@ -16,7 +16,14 @@ public class StartManager : MonoBehaviour
 
     private IEnumerator Start() {
         yield return new WaitForEndOfFrame();
-        OpenLogin();
+        StartCoroutine(ServerUrlHandler.Instance.SetServerUrl());
+        SessionHandler.Instance.ReadSettingData();
+        if (string.IsNullOrEmpty(SessionHandler.Instance.CurrentUserData.token)) {
+
+            OpenLogin();
+        } else {
+            LoadMainScene();
+        }
     }
 
     public void OpenLogin() {
@@ -27,5 +34,9 @@ public class StartManager : MonoBehaviour
     public void OpenRegister() {
         RegisterHandler.Instance.InitHandler();
         BackHandler.Instance.AssignBackEvent(OpenLogin);
+    }
+
+    public void LoadMainScene() {
+        SceneLoader.Instance.LoadScene("Main");
     }
 }

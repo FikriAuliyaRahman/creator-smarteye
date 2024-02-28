@@ -6,13 +6,11 @@ using System;
 
 public static class StaticData {
     public static string vrDataPath;
-    public static LoginData currentLoginData;
     public static string sceneToLoad;
-}
-
-[Serializable]
-public class LoginData {
-    public string user;
-    public string name;
-    public string token;
+    public static float uploadProgress;
+    public static int helpIndexCode;
+    public static Transform currentButtonHotspotTransform;
+    public static Transform currentButtonTransform;
+    public static SceneThumbnail currentSceneThumbnail;
+    public static HotspotObj currentHotspotObj;
 }

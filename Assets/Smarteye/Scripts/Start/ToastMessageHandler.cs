@@ -55,12 +55,42 @@ public class ToastMessageHandler : MonoBehaviour
         messageRect.sizeDelta = new Vector2(GetMessageRectWidth(message) / canvas.scaleFactor, messageRect.sizeDelta.y);
     }
 
+    public void ActiveToastMessage(Message message, bool isTrue) {
+        panel.SetActive(true);
+        icon.SetActive(true);
+
+        if (isTrue) {
+            imageIcon.sprite = spriteCorrect;
+            imagePanel.color = colorCorrect;
+        } else {
+            imageIcon.sprite = spriteFalse;
+            imagePanel.color = colorFalse;
+        }
+        
+        messageText.text = message.message;
+        messageRect.sizeDelta = new Vector2(GetMessageRectWidth(message.message) / canvas.scaleFactor, messageRect.sizeDelta.y);
+    }
+
     public void ActiveToastMessage(string message) {
         panel.SetActive(true);
         icon.SetActive(false);
 
         messageText.text = message;
         messageRect.sizeDelta = new Vector2(GetMessageRectWidth(message) / canvas.scaleFactor, messageRect.sizeDelta.y);
+    }
+
+    public void ActiveToastMessageWithTime(string message, float time) {
+        panel.SetActive(true);
+        icon.SetActive(false);
+
+        messageText.text = message;
+        messageRect.sizeDelta = new Vector2(GetMessageRectWidth(message) / canvas.scaleFactor, messageRect.sizeDelta.y);
+        StartCoroutine(ToastLiveTimeCo(time));
+    }
+
+    private IEnumerator ToastLiveTimeCo(float time) {
+        yield return new WaitForSeconds(time);
+        DeactiveToastMessage();
     }
 
     public void DeactiveToastMessage() {

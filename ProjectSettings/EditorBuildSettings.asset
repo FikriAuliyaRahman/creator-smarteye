@@ -8,4 +8,10 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Smarteye/Scenes/Start.unity
     guid: 9fc0d4010bbf28b4594072e72b8655ab
+  - enabled: 1
+    path: Assets/Smarteye/Scenes/Loading.unity
+    guid: f1bc531366a829e4c8239647fb531b56
+  - enabled: 1
+    path: Assets/Smarteye/Scenes/Main.unity
+    guid: 9f475fef85dd844459121610a8fcb7c0
   m_configObjects: {}

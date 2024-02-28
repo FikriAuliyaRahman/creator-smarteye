@@ -1,8 +1,14 @@
 fileFormatVersion: 2
 guid: a964880f69fc4cc88b44d653ff2be9f9
 folderAsset: yes
+<<<<<<< HEAD
 DefaultImporter:
   externalObjects: {}
+=======
+timeCreated: 1505205473
+licenseType: Pro
+DefaultImporter:
+>>>>>>> develop-afthon
   userData: 
   assetBundleName: 
   assetBundleVariant: 

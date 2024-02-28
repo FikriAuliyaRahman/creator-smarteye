@@ -38,7 +38,7 @@ public class ServerUrlHandler : MonoBehaviour {
 
     public IEnumerator SetServerUrl() {
         string serverUrl = "";
-        string url = "https://platform-smarteye-config.s3.ap-southeast-1.amazonaws.com/android-vr-app.json";
+        string url = "https://assets-public-prod.metanesia.id/platform-smarteye-assets-production/android-vr-app.json";
         using (UnityWebRequest webRequest = UnityWebRequest.Get(url)) {
             yield return webRequest.SendWebRequest();
             if (webRequest.isNetworkError || webRequest.isHttpError) {
