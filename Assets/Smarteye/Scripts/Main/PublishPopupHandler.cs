@@ -41,7 +41,8 @@ public class PublishPopupHandler : MonoBehaviour
     [SerializeField]
     private List<string> categoryList = new List<string>();
 
-    private void Start() {
+    private void Start()
+    {
         ClosePublishProgress();
         ClosePopup();
         RefreshCategoryDropdown();
@@ -70,6 +71,7 @@ public class PublishPopupHandler : MonoBehaviour
         publishPopup.SetActive(true);
         InitProjectData();
         BackHandler.Instance.AssignBackEvent(ClosePopup);
+        Debug.Log("Url" + StaticUrl.serverUrl);
     }
 
     private void InitProjectData() {

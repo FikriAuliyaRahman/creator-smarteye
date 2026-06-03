@@ -17,7 +17,7 @@ public class DocsClass {
     public DocsAudio[] audios;
     public string vr_data;
     public string createdAt;
-    public string updateAt;
+    public string updatedAt;
     public string _id;
     public string title;
     public string passcode;

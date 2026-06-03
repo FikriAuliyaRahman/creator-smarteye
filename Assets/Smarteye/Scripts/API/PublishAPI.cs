@@ -56,6 +56,7 @@ public class PublishAPI : MonoBehaviour
         SessionHandler.Instance.SetImageSlideData();
         SessionHandler.Instance.WriteVrData();
         List<string> imagesPath = new List<string>();
+        List<string> mapsPath = new List<string>();
         List<string> popupPath = new List<string>();
         List<string> tutorialPath = new List<string>();
         if (!string.IsNullOrEmpty(vrData.mapTexture)) {
@@ -72,6 +73,11 @@ public class PublishAPI : MonoBehaviour
                 }
             }
         }
+
+        for (int i = 0; i < vrData.roomList.Count; i++) {
+            mapsPath.Add(vrData.roomList[i].roomMapTexture);
+        }
+        
         for (int i = 0; i < vrData.tutorial.tutorialSlidePopup.Count; i++) {
             tutorialPath.Add(vrData.tutorial.tutorialSlidePopup[i].textureUrl);
         }
@@ -116,6 +122,21 @@ public class PublishAPI : MonoBehaviour
                 }
                 print("Uploading " + imagesPath[i]);
                 form.AddBinaryData("images", imageFiles[i].downloadHandler.data, Path.GetFileName(imagesPath[i]));
+            }
+        }
+
+        //Maps
+        UnityWebRequest[] mapFiles = new UnityWebRequest[mapsPath.Count];
+        for (int i = 0; i < mapFiles.Length; i++) {
+            string url = StaticUrl.projectPath + mapsPath[i];
+            if (File.Exists(url)) {
+                mapFiles[i] = UnityWebRequest.Get(url);
+                AsyncOperation request = mapFiles[i].SendWebRequest();
+                while (!request.isDone) {
+                    yield return null;
+                }
+                print("Uploading " + mapsPath[i]);
+                form.AddBinaryData("maps", mapFiles[i].downloadHandler.data, Path.GetFileName(mapsPath[i]));
             }
         }
 
@@ -180,15 +201,20 @@ public class PublishAPI : MonoBehaviour
                     float progress = Mathf.Clamp(request.progress * 2, 0f, 0.99f);
                     StaticData.uploadProgress = progress;
                 }
-                if (webRequest.isNetworkError || webRequest.isHttpError) {
-                    if (webRequest.responseCode == 404) {
+                if (webRequest.isNetworkError || webRequest.isHttpError)
+                {
+                    if (webRequest.responseCode == 404)
+                    {
                         responseCode = webRequest.responseCode;
                     }
                     Debug.Log(uploadUrl);
                     Debug.Log(webRequest.downloadHandler.text);
                     Debug.Log(webRequest.error);
-                } else {
+                }
+                else
+                {
                     success = true;
+                    Debug.Log("Has ID True" + projectData.projectId + " " + uploadUrl);
                 }
             }
         } else {
@@ -209,6 +235,7 @@ public class PublishAPI : MonoBehaviour
                     projectData.projectId = uploadDataReturn.content._id;
                     SessionHandler.Instance.WriteProjectData();
                     print(webRequest.downloadHandler.text);
+                    Debug.Log("Has ID False" + projectData.projectId + " " + uploadUrl);
                 }
             }
         }

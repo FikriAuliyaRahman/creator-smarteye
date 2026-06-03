@@ -91,7 +91,7 @@ public class LoginHandler : PanelObject
         WWWForm form = new WWWForm();
         form.AddField("username", inputUsername.text);
         form.AddField("password", inputPassword.text);
-        form.AddField("device", "android");
+        //form.AddField("device", "android");
         loginAPI.Login(form, LoginReturnAPI);
     }
 

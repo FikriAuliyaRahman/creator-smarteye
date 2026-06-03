@@ -8,6 +8,11 @@ Packages/
 Temp/
 metland-transyogi-android_Data/
 Mono/
+Build/
+Build_Marcondol/
+Build_dev/
+Build_local/
+Build_st_be_unjani/
 
 # Generated Files
 Assembly-CSharp-Editor.csproj
@@ -15,3 +20,4 @@ Assembly-CSharp-Editor.csproj
 *.sln
 *.exe
 *.apk
+*.zip
